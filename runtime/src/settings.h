@@ -23,7 +23,7 @@ typedef struct {
     int scale_mode;          /* SCALE_* */
     int fullscreen;
     int crt;                 /* scanline filter */
-    int widescreen;          /* experimental: draw more of the playfield at the sides */
+    int widescreen;          /* 0 off, 1 wider picture, 2 wider picture with soft (faded) sides */
     int slot;                /* save-state slot 1-9 */
     int analog_steer;        /* left stick steers (proportional) */
     int key[B_COUNT];        /* SDL_Scancode, 0 = none */

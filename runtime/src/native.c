@@ -116,6 +116,7 @@ int native_run_slice(int cycles)
         unsigned pc = m68k_get_reg(NULL, M68K_REG_PC) & 0xFFFFFF;
         NatFn fn = pc < 0x80000 ? table[pc >> 1] : NULL;
         if (fn) {
+            ws_check(pc);
             if (g_native_mode == 2) shadow_run(fn, pc);
             else fn(pc);
         } else {

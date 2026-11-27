@@ -106,6 +106,7 @@ add_executable(paperboy
     runtime/src/osd.c
     runtime/src/display.c
     runtime/src/input.c
+    runtime/src/widescreen.c
     runtime/src/png.c)
 target_include_directories(paperboy PRIVATE runtime/src)
 target_compile_options(paperboy PRIVATE -Wall -Wextra -Wno-unused-parameter -O2)

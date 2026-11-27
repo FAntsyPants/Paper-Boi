@@ -18,6 +18,7 @@
  *   --load-state FILE   start from a saved state (frame numbers continue from it)
  *   --script-taps       (testing) send --input presses through tap assist, like live keys
  *   --widescreen        (testing) draw the wider picture in headless runs
+ *   --widescreen-soft   (testing) the wider picture with faded sides
  *   --settings FILE     (testing) read/write this settings file instead of settings.ini
  *   --rec-dir DIR       (testing) put automatic recordings in DIR
  * Test hooks (environment): DISPLAY_SHOT=N:FILE.png saves what the window shows at shown frame N;
@@ -350,6 +351,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--no-record")) no_record = 1;
         else if (!strcmp(argv[i], "--script-taps")) script_taps = 1;
         else if (!strcmp(argv[i], "--widescreen")) widescreen_opt = 1;
+        else if (!strcmp(argv[i], "--widescreen-soft")) widescreen_opt = 2;
         else if (!strcmp(argv[i], "--settings") && i + 1 < argc) settings_use_file(argv[++i]);
         else if (!strcmp(argv[i], "--rec-dir") && i + 1 < argc) rec_dir_opt = argv[++i];
         else if (!strcmp(argv[i], "--load-state") && i + 1 < argc) load_state_path = argv[++i];
@@ -450,7 +452,8 @@ int main(int argc, char **argv)
     while (!quit && (max_frames < 0 || g_frame_no < max_frames)) {
         int frame = g_frame_no;
         uint8_t keys = 0;
-        g_widescreen = g_set.widescreen;
+        g_widescreen = g_set.widescreen != 0;
+        g_ws_fade = g_set.widescreen == 2;
 
         if (!headless) {
             SDL_Event e;
@@ -471,8 +474,9 @@ int main(int argc, char **argv)
                         osd_message("CRT FILTER %s", g_set.crt ? "ON" : "OFF");
                         settings_save();
                     } else if (k == SDLK_F4) {
-                        g_set.widescreen = !g_set.widescreen;
-                        osd_message(g_set.widescreen ? "WIDESCREEN ON (EXPERIMENTAL)" : "WIDESCREEN OFF");
+                        g_set.widescreen = (g_set.widescreen + 1) % 3;
+                        osd_message(g_set.widescreen == 0 ? "WIDESCREEN OFF"
+                                    : g_set.widescreen == 1 ? "WIDESCREEN ON" : "WIDESCREEN + SOFT EDGES");
                         settings_save();
                     } else if (k == SDLK_F6) {
                         g_set.scale_mode = (g_set.scale_mode + 1) % SCALE_MODES;
@@ -493,6 +497,7 @@ int main(int argc, char **argv)
                             else {
                                 state_used = 1;
                                 rewind_clear();
+                                ws_reset();
                                 if (audio) SDL_ClearQueuedAudio(audio);
                                 rec_restart();
                                 osd_message("STATE %d LOADED", g_set.slot);
@@ -532,6 +537,7 @@ int main(int argc, char **argv)
             if (!rewinding) { rewinding = 1; if (audio) SDL_ClearQueuedAudio(audio); }
             if ((shown & 1) == 0) {           /* step back one snapshot every other shown frame */
                 if (rewind_pop() == 0) {
+                    ws_reset();
                     g_pad[0] = 0;
                     run_frame(g_frame_no);
                     g_frame_no++;
@@ -560,6 +566,7 @@ int main(int argc, char **argv)
             if (!headless && frame % 4 == 0) rewind_push();
             sound_frame_done(frame);
             sound_out(!headless);
+            ws_after_frame();                /* widescreen: objects for the side columns */
             if (frame == save_state_frame && save_state_path)
                 fprintf(stderr, state_save_file(save_state_path) ? "Cannot save state %s\n" : "saved state %s\n",
                         save_state_path);

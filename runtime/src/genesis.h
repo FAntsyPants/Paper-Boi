@@ -50,6 +50,15 @@ extern Vdp g_vdp;
 extern uint32_t g_frame[VISIBLE_LINES][SCREEN_W_MAX];   /* 0x00RRGGBB */
 extern int      g_frame_width;                          /* 256 or 320 (424 in widescreen) */
 extern int      g_widescreen;                           /* draw the extra side columns */
+extern int      g_ws_fade;                              /* ...faded toward the outer edge */
+
+/* widescreen.c: the game's objects in the side columns (sandbox run of its sprite builder) */
+extern int      g_ws_sandbox;
+void            ws_check(unsigned pc);                  /* before each native entry / instruction */
+void            ws_sandbox_insn(unsigned pc);
+void            ws_after_frame(void);
+void            ws_reset(void);                         /* after a state load or rewind */
+int             ws_sprites(const uint16_t **list, const uint8_t **vram);
 
 void     vdp_reset(void);
 uint16_t vdp_read16(uint32_t a);

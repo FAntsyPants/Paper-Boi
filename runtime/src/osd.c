@@ -164,7 +164,8 @@ static void draw_help(uint32_t *pix, int w, int h, int stride)
     snprintf(lines[n++], 64, "F1  THIS HELP");
     snprintf(lines[n++], 64, "F2  TAP ASSIST: %s", g_set.tap_assist ? "ON" : "OFF");
     snprintf(lines[n++], 64, "F3  CRT FILTER: %s", g_set.crt ? "ON" : "OFF");
-    snprintf(lines[n++], 64, "F4  WIDESCREEN: %s", g_set.widescreen ? "ON" : "OFF");
+    snprintf(lines[n++], 64, "F4  WIDESCREEN: %s", g_set.widescreen == 0 ? "OFF"
+                                                  : g_set.widescreen == 1 ? "ON" : "SOFT EDGES");
     snprintf(lines[n++], 64, "F5  SAVE STATE (SLOT %d)", g_set.slot);
     snprintf(lines[n++], 64, "F6  PICTURE: %s", scale_name());
     snprintf(lines[n++], 64, "F7/F8  SLOT DOWN/UP");

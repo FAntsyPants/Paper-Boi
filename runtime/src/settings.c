@@ -94,7 +94,7 @@ void settings_load(void)
         else if (!strcmp(k, "scale_mode")) g_set.scale_mode = atoi(v) % SCALE_MODES;
         else if (!strcmp(k, "fullscreen")) g_set.fullscreen = atoi(v) != 0;
         else if (!strcmp(k, "crt")) g_set.crt = atoi(v) != 0;
-        else if (!strcmp(k, "widescreen")) g_set.widescreen = atoi(v) != 0;
+        else if (!strcmp(k, "widescreen")) { int w = atoi(v); g_set.widescreen = w < 0 ? 0 : w > 2 ? 2 : w; }
         else if (!strcmp(k, "slot")) { int s = atoi(v); g_set.slot = s >= 1 && s <= 9 ? s : 1; }
         else if (!strcmp(k, "analog_steer")) g_set.analog_steer = atoi(v) != 0;
         else for (int b = 0; b < B_COUNT; b++) {

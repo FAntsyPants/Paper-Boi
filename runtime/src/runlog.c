@@ -47,6 +47,8 @@ void runlog_irq(void)
 
 void runlog_insn(unsigned int pc)
 {
+    if (g_ws_sandbox) { ws_sandbox_insn(pc); return; }   /* widescreen sandbox: not the real game */
+    ws_check(pc);
     if (!enabled) return;
     pc &= 0xFFFFFF;
     instructions++;

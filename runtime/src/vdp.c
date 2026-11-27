@@ -261,6 +261,29 @@ static uint8_t lineA[SCREEN_W_MAX], lineB[SCREEN_W_MAX], lineS[SCREEN_W_MAX];
  * 320 + WS_EXTRA. Line buffers are indexed by i = x - x0. The game only plans for 320 pixels,
  * so the extra columns can show unfinished scenery or objects popping in. */
 int g_widescreen;
+int g_ws_fade;              /* soft edges: dim the side columns toward the outer edge */
+
+/* Brightness (0-256) for side column d = 1..WS_EXTRA pixels away from the original picture:
+ * a smooth curve from full brightness at the old edge to 40% at the outer edge. */
+static int fade_level(int d)
+{
+    static int table[WS_EXTRA + 1], ready;
+    if (!ready) {
+        for (int i = 0; i <= WS_EXTRA; i++) {
+            double t = (double)i / WS_EXTRA;
+            double s = t * t * (3 - 2 * t);          /* smoothstep */
+            table[i] = (int)(256 * (1.0 - 0.6 * s) + 0.5);
+        }
+        ready = 1;
+    }
+    return table[d < 0 ? 0 : d > WS_EXTRA ? WS_EXTRA : d];
+}
+
+static uint32_t dim(uint32_t c, int k)
+{
+    uint32_t r = ((c >> 16) & 255) * (uint32_t)k >> 8, g = ((c >> 8) & 255) * (uint32_t)k >> 8, b = (c & 255) * (uint32_t)k >> 8;
+    return r << 16 | g << 8 | b;
+}
 
 static void draw_plane(uint8_t *out, int line, int x0, int total, int base, int plane, int win_from, int win_to)
 {
@@ -346,6 +369,39 @@ static void draw_sprites(int line, int width, int x0, int total)
     }
 }
 
+/* Widescreen: the game's objects in the side columns, from the sandbox run (widescreen.c).
+ * Only pixels outside the original 320 columns are drawn; inside, the game's own list rules. */
+static void draw_ws_sprites(int line, int width, int x0, int total)
+{
+    const uint16_t *l;
+    const uint8_t *vr;
+    int n = ws_sprites(&l, &vr);
+    for (int i = 0; i < n; i++, l += 4) {
+        int y = l[0] & 0x3FF, size = l[1] >> 8;
+        int hsz = ((size >> 2) & 3) + 1, vsz = (size & 3) + 1;
+        uint16_t e = l[2];
+        int x = l[3] & 0x1FF;
+        int row = line + 128 - y;
+        if (row < 0 || row >= vsz * 8) continue;
+        int py = (e & 0x1000) ? vsz * 8 - 1 - row : row;
+        for (int cx = 0; cx < hsz; cx++) {
+            int tcx = (e & 0x0800) ? hsz - 1 - cx : cx;
+            int tile = ((e & 0x7FF) + tcx * vsz + (py >> 3)) & 0x7FF;
+            for (int px = 0; px < 8; px++) {
+                int sx = x - 128 + cx * 8 + px;
+                if (sx >= 0 && sx < width) continue;        /* inside: the game's own sprites */
+                int si = sx - x0;
+                if (si < 0 || si >= total || (lineS[si] & 0x80)) continue;
+                int tpx = (e & 0x0800) ? 7 - px : px;
+                uint8_t b = vr[(tile * 32 + (py & 7) * 4 + (tpx >> 1)) & 0xFFFF];
+                int c = (tpx & 1) ? (b & 15) : (b >> 4);
+                if (c)
+                    lineS[si] = (uint8_t)(0x80 | ((e >> 15) << 6) | (((e >> 13) & 3) << 4) | c);
+            }
+        }
+    }
+}
+
 static void render_line(int line)
 {
     int width = (R[12] & 0x81) ? 320 : 256;
@@ -379,6 +435,7 @@ static void render_line(int line)
     if (layers & 2) draw_plane(lineA, line, x0, total, (R[2] & 0x38) << 10, 0, wfrom, wto);
     if ((layers & 4) && wto > wfrom) draw_window(lineA, line, width, wfrom, wto, x0);
     if (layers & 8) draw_sprites(line, width, x0, total);
+    if ((layers & 8) && ws) draw_ws_sprites(line, width, x0, total);
 
     for (int x = 0; x < total; x++) {
         uint8_t pick = 0;
@@ -399,6 +456,11 @@ static void render_line(int line)
         for (int x = 0; x < -x0; x++) out[x] = left;               /* sides, so extend its edges */
         for (int x = -x0 + width; x < total; x++) out[x] = right;
     }
+    if (ws && g_ws_fade)                             /* soft edges */
+        for (int i = 0; i < -x0; i++) {
+            out[i] = dim(out[i], fade_level(-x0 - i));
+            out[total - 1 - i] = dim(out[total - 1 - i], fade_level(-x0 - i));
+        }
     for (int x = total; x < SCREEN_W_MAX; x++) out[x] = 0;
 }
 
