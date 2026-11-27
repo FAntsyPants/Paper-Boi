@@ -7,6 +7,7 @@
 #include <SDL.h>
 #include "genesis.h"
 #include "settings.h"
+#include "platform.h"
 
 Settings g_set;
 static char path[1024];
@@ -76,11 +77,7 @@ void settings_use_file(const char *p)
 void settings_load(void)
 {
     settings_defaults();
-    if (!path[0]) {
-        char *base = SDL_GetBasePath();
-        snprintf(path, sizeof path, "%ssettings.ini", base ? base : "");
-        SDL_free(base);
-    }
+    if (!path[0]) app_path(path, sizeof path, "settings.ini");
     FILE *f = fopen(path, "r");
     if (!f) return;
     char line[256];

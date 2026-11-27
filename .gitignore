@@ -8,3 +8,12 @@ rom/
 build/
 generated/
 __pycache__/
+# Android build output (the APK contains game code derived from the ROM) and per-machine paths
+android/.gradle/
+android/.cxx/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties
+*.apk
+*.aab

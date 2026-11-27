@@ -32,7 +32,6 @@
  */
 #include <stdlib.h>
 #include <string.h>
-#include <direct.h>
 #include <time.h>
 #include <SDL.h>
 #include "genesis.h"
@@ -43,6 +42,7 @@
 #include "osd.h"
 #include "display.h"
 #include "input.h"
+#include "platform.h"
 
 #define ROM_CRC32 0x0A44819Bu
 
@@ -237,7 +237,7 @@ static void rec_open_auto(void)
     char path[1200];
     time_t t = time(NULL);
     struct tm *lt = localtime(&t);
-    snprintf(path, sizeof path, "%s\\rec_%04d%02d%02d_%02d%02d%02d_%d.pbrec", rec_dir, lt->tm_year + 1900,
+    snprintf(path, sizeof path, "%s/rec_%04d%02d%02d_%02d%02d%02d_%d.pbrec", rec_dir, lt->tm_year + 1900,
              lt->tm_mon + 1, lt->tm_mday, lt->tm_hour, lt->tm_min, lt->tm_sec, rec_seq++);
     rec_open(path);
 }
@@ -301,9 +301,7 @@ static int load_rom(const char *path)
 
 static void exe_dir_path(char *out, size_t n, const char *name)
 {
-    char *base = SDL_GetBasePath();
-    snprintf(out, n, "%s%s", base ? base : "", name);
-    SDL_free(base);
+    app_path(out, n, name);              /* exe folder on Windows, app storage on Android */
 }
 
 static SDL_AudioDeviceID audio;
@@ -322,7 +320,7 @@ static void sound_out(int play)
 static void state_slot_path(char *out, size_t n, int slot)
 {
     char name[64];
-    snprintf(name, sizeof name, "states\\slot%d.pbstate", slot);
+    snprintf(name, sizeof name, "states/slot%d.pbstate", slot);
     exe_dir_path(out, n, name);
 }
 
@@ -372,8 +370,17 @@ int main(int argc, char **argv)
             if (c) { shots[nshots].frame = atoi(s); snprintf(shots[nshots].path, 260, "%s", c + 1); nshots++; }
         } else { fprintf(stderr, "Unknown option: %s\n", argv[i]); return 1; }
     }
-    if (!rom_path[0]) exe_dir_path(rom_path, sizeof rom_path, "..\\rom\\Paperboy (USA, Europe).md");
-    if (load_rom(rom_path)) return 1;
+    if (!rom_path[0]) default_rom_path(rom_path, sizeof rom_path);
+    if (load_rom(rom_path)) {
+        if (!headless) {                 /* say where the ROM should go, instead of closing silently */
+            char msg[1400];
+            snprintf(msg, sizeof msg, "The Paperboy ROM was not found.\n\nPlease copy\n  Paperboy (USA, Europe).md\nto\n  %s",
+                     rom_path);
+            SDL_Log("%s", msg);
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Paperboy", msg, NULL);
+        }
+        return 1;
+    }
     g_bus_log = log;
     if (getenv("PC_SAMPLE")) pc_sample_from = atoi(getenv("PC_SAMPLE"));
     if (osd_font_check()) return 1;
@@ -406,6 +413,12 @@ int main(int argc, char **argv)
     }
 
     if (!headless) {
+#ifdef __ANDROID__
+        /* SDL's direct USB/Bluetooth controller driver trips a newer Android security rule
+         * (RECEIVER_EXPORTED) and switches itself off with an error; controllers work through
+         * Android's own input system instead, so don't start it. */
+        SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");
+#endif
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
             fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
             return 1;
@@ -429,18 +442,18 @@ int main(int argc, char **argv)
 
     char dir[1024];
     exe_dir_path(dir, sizeof dir, "states");
-    if (!headless) _mkdir(dir);
+    if (!headless) make_dir(dir);
     exe_dir_path(rec_dir, sizeof rec_dir, "recordings");
     if (rec_dir_opt) snprintf(rec_dir, sizeof rec_dir, "%s", rec_dir_opt);
     if (record_path) rec_open(record_path);
     else if (!headless && !replay_path && !no_record) {
-        _mkdir(rec_dir);
+        make_dir(rec_dir);
         rec_auto = 1;
         rec_open_auto();
     }
     char logdir[1024];
     exe_dir_path(logdir, sizeof logdir, "runlogs");
-    _mkdir(logdir);
+    make_dir(logdir);
 
     int frames_run = 0, quit = 0, rewinding = 0;
     int rewind_test_from = 0, rewind_test_to = 0;     /* test hook REWIND_TEST=FROM-TO (shown frames) */
@@ -508,9 +521,11 @@ int main(int argc, char **argv)
                         display_set_fullscreen(!g_set.fullscreen);
                         settings_save();
                     } else if (k == SDLK_F12) {
-                        snprintf(path, sizeof path, "shot_%03d.png", shot_no++);
+                        char name[32];
+                        snprintf(name, sizeof name, "shot_%03d.png", shot_no++);
+                        app_path(path, sizeof path, name);   /* next to the exe / in app storage */
                         save_shot(path);
-                        osd_message("SCREENSHOT %s", path);
+                        osd_message("SCREENSHOT %s", name);
                     }
                 }
                 input_handle_event(&e);

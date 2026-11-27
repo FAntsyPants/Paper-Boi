@@ -27,8 +27,15 @@ SDL_Window *display_window(void) { return win; }
 
 int display_init(int scale)
 {
+#ifdef __ANDROID__
+    /* Phones: always full screen, sideways. (SDL treats a resizable window as "any orientation",
+     * which overrides the manifest, so say it here.) */
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
+    win = SDL_CreateWindow("Paperboy", 0, 0, 0, 0, SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_ALLOW_HIGHDPI);
+#else
     win = SDL_CreateWindow("Paperboy", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                            320 * scale, 240 * scale, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+#endif
     if (!win) return -1;
     ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC |
                                       SDL_RENDERER_TARGETTEXTURE);
@@ -43,7 +50,11 @@ int display_init(int scale)
 void display_set_fullscreen(int on)
 {
     g_set.fullscreen = on;
+#ifdef __ANDROID__
+    (void)on;                                    /* always full screen on a phone */
+#else
     SDL_SetWindowFullscreen(win, on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+#endif
 }
 
 void display_present(const uint32_t *frame, int w, int h, int stride)

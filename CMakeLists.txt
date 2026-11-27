@@ -10,9 +10,17 @@ endif()
 
 include(FetchContent)
 
-# SDL2 (window, audio, input): official repo, linked statically
-set(SDL_SHARED OFF CACHE BOOL "" FORCE)
-set(SDL_STATIC ON CACHE BOOL "" FORCE)
+# SDL2 (window, audio, input): official repo. Linked statically on Windows; on Android it is
+# the shared libSDL2.so that SDL's Java activity loads.
+# (Android builds reuse the PC build's downloads: android/app/build.gradle.kts passes
+#  FETCHCONTENT_SOURCE_DIR_* pointing at build/_deps.)
+if(ANDROID)
+    set(SDL_SHARED ON CACHE BOOL "" FORCE)
+    set(SDL_STATIC OFF CACHE BOOL "" FORCE)
+else()
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_STATIC ON CACHE BOOL "" FORCE)
+endif()
 set(SDL_TEST OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(SDL2
     URL https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.32.0.tar.gz
@@ -33,15 +41,24 @@ endif()
 set(MUSASHI_SRC ${musashi_SOURCE_DIR})
 set(MUSASHI_GLUE ${CMAKE_SOURCE_DIR}/runtime/src/musashi_glue.h)
 
-set(MUSASHI_GEN ${CMAKE_BINARY_DIR}/musashi_gen)
-file(MAKE_DIRECTORY ${MUSASHI_GEN})
-add_executable(m68kmake ${MUSASHI_SRC}/m68kmake.c)
-target_compile_options(m68kmake PRIVATE -w)
-add_custom_command(
-    OUTPUT ${MUSASHI_GEN}/m68kops.c ${MUSASHI_GEN}/m68kops.h
-    COMMAND m68kmake ${MUSASHI_GEN} ${MUSASHI_SRC}/m68k_in.c
-    DEPENDS m68kmake ${MUSASHI_SRC}/m68k_in.c
-    COMMENT "Generating Musashi opcode tables")
+if(ANDROID)
+    # m68kmake is a build-time tool and cannot run when cross-compiling for a phone: use the
+    # opcode tables the PC build generated (they depend only on Musashi, not on the ROM).
+    set(MUSASHI_GEN ${CMAKE_SOURCE_DIR}/build/musashi_gen)
+    if(NOT EXISTS ${MUSASHI_GEN}/m68kops.c)
+        message(FATAL_ERROR "Build the PC version first (cmake --build build): it generates ${MUSASHI_GEN}")
+    endif()
+else()
+    set(MUSASHI_GEN ${CMAKE_BINARY_DIR}/musashi_gen)
+    file(MAKE_DIRECTORY ${MUSASHI_GEN})
+    add_executable(m68kmake ${MUSASHI_SRC}/m68kmake.c)
+    target_compile_options(m68kmake PRIVATE -w -include ${MUSASHI_GLUE})
+    add_custom_command(
+        OUTPUT ${MUSASHI_GEN}/m68kops.c ${MUSASHI_GEN}/m68kops.h
+        COMMAND m68kmake ${MUSASHI_GEN} ${MUSASHI_SRC}/m68k_in.c
+        DEPENDS m68kmake ${MUSASHI_SRC}/m68k_in.c
+        COMMENT "Generating Musashi opcode tables")
+endif()
 
 add_library(musashi STATIC
     ${MUSASHI_SRC}/m68kcpu.c
@@ -51,7 +68,6 @@ add_library(musashi STATIC
     runtime/src/musashi_extra.c)
 target_include_directories(musashi PUBLIC ${MUSASHI_SRC} ${MUSASHI_GEN} ${CMAKE_SOURCE_DIR}/runtime/src)
 target_compile_options(musashi PRIVATE -w -O2 -include ${MUSASHI_GLUE})
-target_compile_options(m68kmake PRIVATE -include ${MUSASHI_GLUE})
 
 # Sound: Z80 core (superzazu/z80, MIT) and YM2612 core (ymfm, BSD-3), pinned commits.
 # Download only; we compile the files ourselves.
@@ -93,8 +109,9 @@ target_include_directories(native_code PRIVATE runtime/src ${MUSASHI_SRC} ${MUSA
 target_compile_options(native_code PRIVATE -w -O1 -include ${MUSASHI_GLUE})
 add_dependencies(native_code musashi)
 
-# The native runtime
-add_executable(paperboy
+# The native runtime: paperboy.exe on Windows; on Android libmain.so, which SDL's Java activity
+# loads and starts (SDL renames main() to SDL_main there).
+set(RUNTIME_SOURCES
     runtime/src/main.c
     runtime/src/bus.c
     runtime/src/vdp.c
@@ -107,15 +124,26 @@ add_executable(paperboy
     runtime/src/display.c
     runtime/src/input.c
     runtime/src/widescreen.c
+    runtime/src/platform.c
     runtime/src/png.c)
-target_include_directories(paperboy PRIVATE runtime/src)
-target_compile_options(paperboy PRIVATE -Wall -Wextra -Wno-unused-parameter -O2)
-target_link_libraries(paperboy PRIVATE native_code musashi z80core ymglue SDL2::SDL2main SDL2::SDL2-static)
-set_target_properties(paperboy PROPERTIES LINKER_LANGUAGE CXX)   # ymfm is C++
+if(ANDROID)
+    add_library(main SHARED ${RUNTIME_SOURCES})
+    set(GAME main)
+    target_link_libraries(main PRIVATE native_code musashi z80core ymglue SDL2::SDL2 log)
+else()
+    add_executable(paperboy ${RUNTIME_SOURCES})
+    set(GAME paperboy)
+    target_link_libraries(paperboy PRIVATE native_code musashi z80core ymglue SDL2::SDL2main SDL2::SDL2-static)
+endif()
+target_include_directories(${GAME} PRIVATE runtime/src)
+target_compile_options(${GAME} PRIVATE -Wall -Wextra -Wno-unused-parameter -O2)
+set_target_properties(${GAME} PROPERTIES LINKER_LANGUAGE CXX)   # ymfm is C++
 if(MINGW)
     target_link_options(paperboy PRIVATE -static)
 endif()
 
 # Instruction-length checker: compares tools/m68k.py against Musashi's disassembler
-add_executable(dasmcheck runtime/tools/dasmcheck.c)
-target_link_libraries(dasmcheck PRIVATE musashi)
+if(NOT ANDROID)
+    add_executable(dasmcheck runtime/tools/dasmcheck.c)
+    target_link_libraries(dasmcheck PRIVATE musashi)
+endif()
