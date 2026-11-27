@@ -279,6 +279,22 @@ static int fade_level(int d)
     return table[d < 0 ? 0 : d > WS_EXTRA ? WS_EXTRA : d];
 }
 
+/* Static screens (service report, menus): the side columns are almost all bare backdrop because
+ * the game drew nothing there. Counted per frame; at the end of the picture such a frame gets
+ * plain black side bars instead of a backdrop-coloured band. */
+static int ws_side_pixels, ws_side_backdrop;
+
+static void ws_finish_frame(void)
+{
+    if (ws_side_pixels && ws_side_backdrop * 10 > ws_side_pixels * 9)
+        for (int y = 0; y < VISIBLE_LINES; y++) {
+            uint32_t *row = g_frame[y];
+            for (int x = 0; x < WS_EXTRA; x++) row[x] = 0;
+            for (int x = WS_EXTRA + 320; x < 320 + 2 * WS_EXTRA; x++) row[x] = 0;
+        }
+    ws_side_pixels = ws_side_backdrop = 0;
+}
+
 static uint32_t dim(uint32_t c, int k)
 {
     uint32_t r = ((c >> 16) & 255) * (uint32_t)k >> 8, g = ((c >> 8) & 255) * (uint32_t)k >> 8, b = (c & 255) * (uint32_t)k >> 8;
@@ -380,9 +396,10 @@ static void draw_ws_sprites(int line, int width, int x0, int total)
         int y = l[0] & 0x3FF, size = l[1] >> 8;
         int hsz = ((size >> 2) & 3) + 1, vsz = (size & 3) + 1;
         uint16_t e = l[2];
-        int x = l[3] & 0x1FF;
+        int x = (int16_t)l[3];                       /* signed: far-left parts must not wrap */
         int row = line + 128 - y;
         if (row < 0 || row >= vsz * 8) continue;
+        if (x - 128 + hsz * 8 <= -WS_EXTRA || x - 128 >= width + WS_EXTRA) continue;
         int py = (e & 0x1000) ? vsz * 8 - 1 - row : row;
         for (int cx = 0; cx < hsz; cx++) {
             int tcx = (e & 0x0800) ? hsz - 1 - cx : cx;
@@ -448,6 +465,10 @@ static void render_line(int line)
         if ((a & 0xC0) == 0xC0) pick = a;
         if ((s & 0xC0) == 0xC0) pick = s;
         out[x] = pick ? rgb(g_vdp.cram[pick & 0x3F]) : bg;
+        if (ws && (x < -x0 || x >= -x0 + width)) {   /* side columns: how much is bare backdrop? */
+            ws_side_pixels++;
+            if (!pick) ws_side_backdrop++;
+        }
     }
     if ((R[0] & 0x20) && !ws)                        /* blank the leftmost 8 pixels */
         for (int x = 0; x < 8; x++) out[x] = bg;
@@ -471,8 +492,10 @@ void vdp_start_line(int line)
     g_vdp.line_start_cycle = cycles_now();
     if (line < VISIBLE_LINES)
         render_line(line);
-    if (line == VISIBLE_LINES)
+    if (line == VISIBLE_LINES) {
         g_vdp.vblank = 1;                            /* the interrupt follows a little later */
+        ws_finish_frame();                           /* picture complete: static-screen side bars */
+    }
     if (line == 0)
         g_vdp.vblank = 0;
 }

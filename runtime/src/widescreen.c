@@ -7,8 +7,8 @@
  *   1. When the game is about to run its sprite-list builder ($001384, called from the VBlank
  *      handler), the whole machine is captured (save-state code).
  *   2. After the frame, the real machine is set aside and the captured one restored. The
- *      builder runs again on the interpreter with four numbers widened in a temporary copy of
- *      its code: the screen origin moves 52 pixels left and the "x < 320" limits grow by 104.
+ *      builder runs again on the interpreter with its screen limits widened by 52 pixels on each
+ *      side in a temporary copy of its code (the origin is kept, so positions stay true).
  *      The graphics uploads it queues ($001746) are then run too, so the objects' tiles exist.
  *   3. The resulting sprite list and video memory are copied out, and the real machine is put
  *      back exactly. Game RAM, timing and sound never see any of this.
@@ -48,12 +48,15 @@ static int      captured;
 int             g_ws_sandbox;       /* running inside the sandbox (runlog hook watches this) */
 static int      sandbox_done;
 
+/* Widen the builder's screen limits by WS_EXTRA on each side, keeping its screen origin, so every
+ * sprite (including the paperboy, which has his own path) keeps its true position. */
 static const struct { uint32_t addr; uint16_t value; } patches[] = {
-    {0x001562, 0x008C},   /* subi.w #$c0,d1  -> #$8c   (simple objects: origin 52 px left) */
-    {0x001566, 0x01A8},   /* cmp.w  #$140,d1 -> #$1a8  (x < 424) */
-    {0x0015D8, 0x008C},   /* subi.w #$c0,d4  -> #$8c   (multi-part objects) */
-    {0x0015DC, 0x01A8},   /* cmp.w  #$140,d4 -> #$1a8 */
-    {0x001616, 0x0228},   /* cmp.w  #$1c0,d0 -> #$228  (each 16x16 piece) */
+    {0x001566, 0x0140 + WS_EXTRA},   /* one-piece objects:  cmp.w #$140,d1  (x < 320 -> 372)   */
+    {0x00156E, 0xFFF0 - WS_EXTRA},   /*                     cmp.w #$fff0,d1 (x > -16 -> -68)   */
+    {0x0015DC, 0x0140 + WS_EXTRA},   /* multi-part objects: cmp.w #$140,d4  (x < 320 -> 372)   */
+    {0x0015E4, 0x4E71},              /*   ble.s (x + width > 0): made a nop; far-left parts are
+                                          skipped by the renderer instead */
+    {0x001616, 0x01C0 + WS_EXTRA},   /*   each 16x16 piece: cmp.w #$1c0,d0 (x+128 < 448 -> 500) */
 };
 #define NPATCH (int)(sizeof patches / sizeof patches[0])
 
@@ -139,7 +142,6 @@ void ws_after_frame(void)
             for (int i = 0; i < r->count; i++) {
                 for (int k = 0; k < 4; k++) r->spr[i].w[k] = rd16(LIST_ADDR + (uint32_t)i * 8 + (uint32_t)k * 2);
                 if (strip) r->spr[i].w[2] &= 0x7FFF;
-                r->spr[i].w[3] = (uint16_t)(r->spr[i].w[3] - WS_EXTRA);   /* undo the 52 px shift */
             }
             memcpy(r->vram, g_vdp.vram, sizeof r->vram);
             r->valid = 1;
@@ -152,7 +154,7 @@ void ws_after_frame(void)
         if (getenv("WS_DEBUG")) {
             int side = 0;
             for (int i = 0; i < r->count; i++) {
-                int x = (r->spr[i].w[3] & 0x1FF) - 128;
+                int x = (int16_t)r->spr[i].w[3] - 128;
                 if (x < 0 || x >= 320) side++;
             }
             fprintf(stderr, "[ws] frame %d: sandbox %s, %d sprites, %d in side columns, queue %08X\n",
