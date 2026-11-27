@@ -16,6 +16,7 @@
 #include <string.h>
 #include "genesis.h"
 #include "z80.h"
+#include "state.h"
 
 #define MASTER_PER_YM   1008
 #define MASTER_PER_Z80  15
@@ -220,6 +221,40 @@ static void run_z80(int master)
         unsigned long used = cpu.cyc - before;
         if (!used) used = 4;
         z80_budget -= (int)used * MASTER_PER_Z80;
+    }
+}
+
+/* ---------------------------------------------------------------- save states */
+size_t ym_state_save(unsigned char *dst, size_t cap);
+int    ym_state_load(const unsigned char *src, size_t n);
+
+void sound_state(Ser *s)
+{
+    ser(s, &cpu, sizeof cpu);
+    if (s->loading) {                  /* re-attach the memory callbacks (addresses change per run) */
+        cpu.read_byte = z80_read;
+        cpu.write_byte = z80_write;
+        cpu.port_in = z80_in;
+        cpu.port_out = z80_out;
+        cpu.userdata = NULL;
+    }
+    ser(s, &z80_budget, sizeof z80_budget);
+    ser(s, &ym_phase, sizeof ym_phase);
+    ser(s, &bank, sizeof bank);
+    ser(s, &psg, sizeof psg);
+    ser(s, &rs_phase, sizeof rs_phase);
+    ser(s, rs_prev, sizeof rs_prev);
+    ser(s, dc_x, sizeof dc_x);
+    ser(s, dc_y, sizeof dc_y);
+    static unsigned char ym[65536];
+    uint32_t n = 0;
+    if (!s->loading) n = (uint32_t)ym_state_save(ym, sizeof ym);
+    ser(s, &n, sizeof n);
+    if (n > sizeof ym) { s->ok = 0; return; }
+    ser(s, ym, n);
+    if (s->loading && s->ok) {
+        if (ym_state_load(ym, n)) s->ok = 0;
+        out_head = out_count = 0;      /* sound already queued belongs to the old moment */
     }
 }
 

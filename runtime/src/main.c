@@ -2,11 +2,11 @@
  *
  * Usage: paperboy [options]
  *   --rom PATH          ROM file (default: ..\rom\Paperboy (USA, Europe).md next to the exe)
- *   --headless          no window; runs as fast as possible
- *   --frames N          stop after N frames
- *   --input "F:KEYS,ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¾ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦"  from frame F hold KEYS (U D L R A B C S, '-' = none)
+ *   --headless          no window; runs as fast as possible (default settings, ignores settings.ini)
+ *   --frames N          stop after frame N
+ *   --input "F:KEYS,..." from frame F hold KEYS (U D L R A B C S, '-' = none)
  *   --shot F:FILE.png   save a screenshot after frame F (repeatable)
- *   --scale N           window scale (default 3)
+ *   --scale N           window size multiplier (default 3)
  *   --log               print the program counter once a second, and unmapped bus accesses
  *   --no-runlog         do not write the runtime log (build\runlogs\run_<time>.json)
  *   --wav FILE.wav      record the sound (48 kHz stereo)
@@ -14,13 +14,20 @@
  *   --record FILE       record the controller input to FILE (windowed sessions record to
  *                       build\recordings\rec_<time>.pbrec automatically; --no-record stops that)
  *   --replay FILE       play back a recording instead of live input (stops at its end)
+ *   --save-state F:FILE save a state after frame F (testing)
+ *   --load-state FILE   start from a saved state (frame numbers continue from it)
  *   --script-taps       (testing) send --input presses through tap assist, like live keys
+ *   --widescreen        (testing) draw the wider picture in headless runs
+ *   --settings FILE     (testing) read/write this settings file instead of settings.ini
+ *   --rec-dir DIR       (testing) put automatic recordings in DIR
+ * Test hooks (environment): DISPLAY_SHOT=N:FILE.png saves what the window shows at shown frame N;
+ * OSD_HELP=1 opens the help panel at start; REWIND_TEST=A-B holds rewind for shown frames A..B-1.
  *   --native MODE       off (interpreter only), on (translated code; default when built in),
  *                       shadow (translated code checked against the interpreter)
  *
- * Keys: arrows = D-pad, Z/X/C = A/B/C, Enter = Start, F2 = tap assist on/off,
- * F12 = screenshot, Esc = quit.
- * A game controller also works (A/B/X = A/B/C, Start).
+ * Window keys (F1 shows them): F2 tap assist, F3 CRT filter, F4 widescreen, F5 save state,
+ * F6 picture mode, F7/F8 save slot, F9 load state, F10 change controls, F11 or Alt+Enter
+ * fullscreen, F12 screenshot, Esc quit; hold Backspace (or the left shoulder button) to rewind.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -30,10 +37,16 @@
 #include "genesis.h"
 #include "m68k.h"
 #include "recomp_rt_public.h"
+#include "state.h"
+#include "settings.h"
+#include "osd.h"
+#include "display.h"
+#include "input.h"
 
 #define ROM_CRC32 0x0A44819Bu
 
 uint64_t g_cycles;
+int      g_frame_no;
 int      g_in_exec;
 
 uint64_t cycles_now(void)
@@ -186,108 +199,92 @@ static void wav_header(void)
     fseek(wav, 0, SEEK_END);
 }
 
-/* ---------------------------------------------------------------- live input and tap assist
- * Tap assist: a fresh press of a key or button stays pressed until the game has actually read
- * the controller once. Paperboy's menus and name entry read it only every 10-11 frames, and
- * only see buttons held at that instant, so quick taps were often missed. During play the game
- * reads every frame, so nothing changes there. Saved in build\settings.ini; F2 toggles it. */
-static int      tap_assist = 1;
-static uint8_t  tap_latched;           /* pressed since the game last read the pad */
-static char settings_path[1024];
-
-static const struct { SDL_Scancode key; SDL_GameControllerButton button; uint8_t bit; } key_map[] = {
-    {SDL_SCANCODE_UP, SDL_CONTROLLER_BUTTON_DPAD_UP, PAD_U},
-    {SDL_SCANCODE_DOWN, SDL_CONTROLLER_BUTTON_DPAD_DOWN, PAD_D},
-    {SDL_SCANCODE_LEFT, SDL_CONTROLLER_BUTTON_DPAD_LEFT, PAD_L},
-    {SDL_SCANCODE_RIGHT, SDL_CONTROLLER_BUTTON_DPAD_RIGHT, PAD_R},
-    {SDL_SCANCODE_Z, SDL_CONTROLLER_BUTTON_A, PAD_A},
-    {SDL_SCANCODE_X, SDL_CONTROLLER_BUTTON_B, PAD_B},
-    {SDL_SCANCODE_C, SDL_CONTROLLER_BUTTON_X, PAD_C},
-    {SDL_SCANCODE_RETURN, SDL_CONTROLLER_BUTTON_START, PAD_S},
-};
-#define KEY_COUNT (int)(sizeof key_map / sizeof key_map[0])
-
-static void tap_pressed(uint8_t bit)
-{
-    if (tap_assist) tap_latched |= bit;
-}
-
-/* Keys held now, plus taps the game has not read yet. */
-static uint8_t live_keys(SDL_GameController *pad)
-{
-    uint8_t keys = 0;
-    const Uint8 *k = SDL_GetKeyboardState(NULL);
-    for (int i = 0; i < KEY_COUNT; i++) {
-        if (k[key_map[i].key]) keys |= key_map[i].bit;
-        if (pad && SDL_GameControllerGetButton(pad, key_map[i].button)) keys |= key_map[i].bit;
-    }
-    return keys | tap_latched;
-}
-
-static void load_settings(void)
-{
-    char *base = SDL_GetBasePath();
-    snprintf(settings_path, sizeof settings_path, "%ssettings.ini", base ? base : "");
-    SDL_free(base);
-    FILE *f = fopen(settings_path, "r");
-    if (!f) return;
-    char line[128];
-    while (fgets(line, sizeof line, f))
-        if (!strncmp(line, "tap_assist=", 11)) tap_assist = atoi(line + 11) != 0;
-    fclose(f);
-}
-
-static void save_settings(void)
-{
-    FILE *f = fopen(settings_path, "w");
-    if (!f) return;
-    fprintf(f, "tap_assist=%d\n", tap_assist);
-    fclose(f);
-}
-
-static void set_title(SDL_Window *win)
-{
-    char t[160];
-    snprintf(t, sizeof t, "Paperboy (native runtime) - F2: tap assist %s", tap_assist ? "ON" : "OFF");
-    SDL_SetWindowTitle(win, t);
-}
-
 /* ---------------------------------------------------------------- input recordings
- * File: "PBREC1\0\0" then one byte per frame = the pad state the game saw (after tap assist).
- * Written as the session goes, so a crash or a forced close still leaves a usable file. */
+ * "PBREC1\0\0" + one byte per frame from power-on, or
+ * "PBREC2\0\0" + u32 size + a save state + one byte per frame from that state's frame.
+ * The byte is the pad state the game saw (after tap assist and analog steering), so a replay
+ * is exact. A new PBREC2 segment starts after loading a state or rewinding. */
 static FILE    *rec_out;
+static int      rec_auto;
+static char     rec_dir[1024];
+static int      rec_seq;
+static int      state_used;              /* a state was loaded at some point */
 static uint8_t *rec_in;
 static long     rec_in_len;
+static int      rec_start;
+
+static void rec_open(const char *path)
+{
+    rec_out = fopen(path, "wb");
+    if (!rec_out) { fprintf(stderr, "Cannot write recording %s\n", path); return; }
+    if (g_frame_no == 0 && !state_used) {
+        fwrite("PBREC1\0\0", 1, 8, rec_out);
+    } else {
+        size_t len;
+        uint8_t *b = state_capture(&len, 0);
+        uint32_t n = (uint32_t)len;
+        fwrite("PBREC2\0\0", 1, 8, rec_out);
+        fwrite(&n, 4, 1, rec_out);
+        fwrite(b, 1, len, rec_out);
+        free(b);
+    }
+    fprintf(stderr, "recording input to %s\n", path);
+}
+
+static void rec_open_auto(void)
+{
+    char path[1200];
+    time_t t = time(NULL);
+    struct tm *lt = localtime(&t);
+    snprintf(path, sizeof path, "%s\\rec_%04d%02d%02d_%02d%02d%02d_%d.pbrec", rec_dir, lt->tm_year + 1900,
+             lt->tm_mon + 1, lt->tm_mday, lt->tm_hour, lt->tm_min, lt->tm_sec, rec_seq++);
+    rec_open(path);
+}
+
+static void rec_restart(void)
+{
+    if (!rec_auto) return;
+    if (rec_out) fclose(rec_out);
+    rec_out = NULL;
+    rec_open_auto();
+}
 
 static int open_replay(const char *path)
 {
     FILE *f = fopen(path, "rb");
     if (!f) { fprintf(stderr, "Cannot open recording %s\n", path); return -1; }
     char hdr[8];
-    if (fread(hdr, 1, 8, f) != 8 || memcmp(hdr, "PBREC1", 6)) {
+    if (fread(hdr, 1, 8, f) != 8 || (memcmp(hdr, "PBREC1", 6) && memcmp(hdr, "PBREC2", 6))) {
         fprintf(stderr, "%s is not a Paperboy input recording\n", path);
         fclose(f);
         return -1;
     }
+    if (!memcmp(hdr, "PBREC2", 6)) {
+        uint32_t n = 0;
+        if (fread(&n, 4, 1, f) != 1 || n > (64u << 20)) { fclose(f); return -1; }
+        uint8_t *b = malloc(n);
+        if (fread(b, 1, n, f) != n || state_restore(b, n)) {
+            fprintf(stderr, "%s: its starting state cannot be loaded\n", path);
+            free(b);
+            fclose(f);
+            return -1;
+        }
+        free(b);
+        state_used = 1;
+    }
+    long here = ftell(f);
     fseek(f, 0, SEEK_END);
-    rec_in_len = ftell(f) - 8;
-    fseek(f, 8, SEEK_SET);
+    rec_in_len = ftell(f) - here;
+    fseek(f, here, SEEK_SET);
     rec_in = malloc((size_t)rec_in_len + 1);
     rec_in_len = (long)fread(rec_in, 1, (size_t)rec_in_len, f);
     fclose(f);
-    fprintf(stderr, "replaying %s (%ld frames)\n", path, rec_in_len);
+    rec_start = g_frame_no;
+    fprintf(stderr, "replaying %s (frames %d-%ld)\n", path, rec_start, rec_start + rec_in_len);
     return 0;
 }
 
-static void open_record(const char *path)
-{
-    rec_out = fopen(path, "wb");
-    if (!rec_out) { fprintf(stderr, "Cannot write recording %s\n", path); return; }
-    fwrite("PBREC1\0\0", 1, 8, rec_out);
-    fprintf(stderr, "recording input to %s\n", path);
-}
-
-/* ---------------------------------------------------------------- main */
+/* ---------------------------------------------------------------- misc */
 static int load_rom(const char *path)
 {
     FILE *f = fopen(path, "rb");
@@ -301,14 +298,43 @@ static int load_rom(const char *path)
     return 0;
 }
 
+static void exe_dir_path(char *out, size_t n, const char *name)
+{
+    char *base = SDL_GetBasePath();
+    snprintf(out, n, "%s%s", base ? base : "", name);
+    SDL_free(base);
+}
+
+static SDL_AudioDeviceID audio;
+
+/* Collect this frame's sound; play it unless muted for rewinding/menus. */
+static void sound_out(int play)
+{
+    static int16_t snd[4096 * 2];
+    int n = sound_take(snd, 4096);
+    if (wav && n) { fwrite(snd, 4, (size_t)n, wav); wav_bytes += (uint32_t)n * 4; }
+    /* keep the queue short (~70 ms) so sound stays in step with the picture */
+    if (play && audio && n && SDL_GetQueuedAudioSize(audio) < 48000 * 4 * 70 / 1000)
+        SDL_QueueAudio(audio, snd, (Uint32)n * 4);
+}
+
+static void state_slot_path(char *out, size_t n, int slot)
+{
+    char name[64];
+    snprintf(name, sizeof name, "states\\slot%d.pbstate", slot);
+    exe_dir_path(out, n, name);
+}
+
+/* ---------------------------------------------------------------- main */
 int main(int argc, char **argv)
 {
     char rom_path[1024] = "";
     int headless = 0, max_frames = -1, scale = 3, log = 0, mute = 0;
     const char *wav_path = NULL, *record_path = NULL, *replay_path = NULL;
-    int no_record = 0, script_taps = 0;
-    uint8_t prev_script = 0;
+    const char *save_state_path = NULL, *load_state_path = NULL, *rec_dir_opt = NULL;
+    int no_record = 0, script_taps = 0, save_state_frame = -1, widescreen_opt = 0;
     int native_mode = nat_entry_count > 0 ? 1 : 0;
+    uint8_t prev_script = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--rom") && i + 1 < argc) snprintf(rom_path, sizeof rom_path, "%s", argv[++i]);
         else if (!strcmp(argv[i], "--headless")) headless = 1;
@@ -323,6 +349,14 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--replay") && i + 1 < argc) replay_path = argv[++i];
         else if (!strcmp(argv[i], "--no-record")) no_record = 1;
         else if (!strcmp(argv[i], "--script-taps")) script_taps = 1;
+        else if (!strcmp(argv[i], "--widescreen")) widescreen_opt = 1;
+        else if (!strcmp(argv[i], "--settings") && i + 1 < argc) settings_use_file(argv[++i]);
+        else if (!strcmp(argv[i], "--rec-dir") && i + 1 < argc) rec_dir_opt = argv[++i];
+        else if (!strcmp(argv[i], "--load-state") && i + 1 < argc) load_state_path = argv[++i];
+        else if (!strcmp(argv[i], "--save-state") && i + 1 < argc) {
+            const char *s = argv[++i], *c = strchr(s, ':');
+            if (c) { save_state_frame = atoi(s); save_state_path = c + 1; }
+        }
         else if (!strcmp(argv[i], "--native") && i + 1 < argc) {
             const char *v = argv[++i];
             native_mode = !strcmp(v, "off") ? 0 : !strcmp(v, "shadow") ? 2 : 1;
@@ -336,19 +370,15 @@ int main(int argc, char **argv)
             if (c) { shots[nshots].frame = atoi(s); snprintf(shots[nshots].path, 260, "%s", c + 1); nshots++; }
         } else { fprintf(stderr, "Unknown option: %s\n", argv[i]); return 1; }
     }
-    if (!rom_path[0]) {
-        char *base = SDL_GetBasePath();
-        snprintf(rom_path, sizeof rom_path, "%s..\\rom\\Paperboy (USA, Europe).md", base ? base : "");
-        SDL_free(base);
-    }
+    if (!rom_path[0]) exe_dir_path(rom_path, sizeof rom_path, "..\\rom\\Paperboy (USA, Europe).md");
     if (load_rom(rom_path)) return 1;
-    if (replay_path) {
-        if (open_replay(replay_path)) return 1;
-        if (max_frames < 0) max_frames = (int)rec_in_len;
-    }
-    load_settings();
     g_bus_log = log;
     if (getenv("PC_SAMPLE")) pc_sample_from = atoi(getenv("PC_SAMPLE"));
+    if (osd_font_check()) return 1;
+
+    /* Headless runs are tests: always the default settings, whatever settings.ini says. */
+    if (headless) settings_defaults(); else settings_load();
+    if (headless) g_set.widescreen = widescreen_opt;
 
     bus_reset();
     vdp_reset();
@@ -358,28 +388,28 @@ int main(int argc, char **argv)
     m68k_pulse_reset();
     sound_init(48000);
     native_init(native_mode);
+    if (load_state_path) {
+        if (state_load_file(load_state_path)) { fprintf(stderr, "Cannot load state %s\n", load_state_path); return 1; }
+        state_used = 1;
+        fprintf(stderr, "loaded state %s (frame %d)\n", load_state_path, g_frame_no);
+    }
+    if (replay_path) {
+        if (open_replay(replay_path)) return 1;
+        if (max_frames < 0) max_frames = rec_start + (int)rec_in_len;
+    }
     if (wav_path) {
         wav = fopen(wav_path, "wb");
         if (wav) wav_header();
         else fprintf(stderr, "Cannot write %s\n", wav_path);
     }
 
-    SDL_Window *win = NULL;
-    SDL_Renderer *ren = NULL;
-    SDL_Texture *tex = NULL;
-    SDL_GameController *pad = NULL;
-    SDL_AudioDeviceID audio = 0;
     if (!headless) {
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) {
             fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
             return 1;
         }
-        win = SDL_CreateWindow("Paperboy (native runtime)", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                               320 * scale, 224 * scale, SDL_WINDOW_RESIZABLE);
-        ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-        SDL_RenderSetLogicalSize(ren, 320, 224);
-        tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_W_MAX, VISIBLE_LINES);
-        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
+        SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
+        if (display_init(scale)) { fprintf(stderr, "No window: %s\n", SDL_GetError()); return 1; }
         if (!mute) {
             SDL_AudioSpec want = {0}, have;
             want.freq = 48000;
@@ -390,107 +420,159 @@ int main(int argc, char **argv)
             if (!audio) fprintf(stderr, "No sound: %s\n", SDL_GetError());
             else SDL_PauseAudioDevice(audio, 0);
         }
-        set_title(win);
+        input_init();
+        osd_message("F1 = HELP");
+        if (getenv("OSD_HELP")) osd_toggle_help();
     }
-    if (!record_path && !headless && !replay_path && !no_record) {
-        static char auto_rec[1024];
-        char *base = SDL_GetBasePath();
-        time_t t = time(NULL);
-        struct tm *lt = localtime(&t);
-        char dir[900];
-        snprintf(dir, sizeof dir, "%srecordings", base ? base : "");
-        SDL_free(base);
-        _mkdir(dir);
-        snprintf(auto_rec, sizeof auto_rec, "%s\\rec_%04d%02d%02d_%02d%02d%02d.pbrec", dir, lt->tm_year + 1900,
-                 lt->tm_mon + 1, lt->tm_mday, lt->tm_hour, lt->tm_min, lt->tm_sec);
-        record_path = auto_rec;
-    }
-    if (record_path) open_record(record_path);
 
-    char logdir[1024];
-    {
-        char *base = SDL_GetBasePath();
-        snprintf(logdir, sizeof logdir, "%srunlogs", base ? base : "");
-        SDL_free(base);
-        _mkdir(logdir);
+    char dir[1024];
+    exe_dir_path(dir, sizeof dir, "states");
+    if (!headless) _mkdir(dir);
+    exe_dir_path(rec_dir, sizeof rec_dir, "recordings");
+    if (rec_dir_opt) snprintf(rec_dir, sizeof rec_dir, "%s", rec_dir_opt);
+    if (record_path) rec_open(record_path);
+    else if (!headless && !replay_path && !no_record) {
+        _mkdir(rec_dir);
+        rec_auto = 1;
+        rec_open_auto();
     }
-    int frames_run = 0;
+    char logdir[1024];
+    exe_dir_path(logdir, sizeof logdir, "runlogs");
+    _mkdir(logdir);
+
+    int frames_run = 0, quit = 0, rewinding = 0;
+    int rewind_test_from = 0, rewind_test_to = 0;     /* test hook REWIND_TEST=FROM-TO (shown frames) */
+    if (getenv("REWIND_TEST")) sscanf(getenv("REWIND_TEST"), "%d-%d", &rewind_test_from, &rewind_test_to);
+    unsigned shown = 0;
     uint64_t perf_freq = headless ? 1 : SDL_GetPerformanceFrequency();
     uint64_t next = headless ? 0 : SDL_GetPerformanceCounter();
     int shot_no = 0;
-    for (int frame = 0; max_frames < 0 || frame < max_frames; frame++) {
+    while (!quit && (max_frames < 0 || g_frame_no < max_frames)) {
+        int frame = g_frame_no;
         uint8_t keys = 0;
+        g_widescreen = g_set.widescreen;
+
         if (!headless) {
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
-                if (e.type == SDL_QUIT) max_frames = frame;
-                if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE) max_frames = frame;
-                if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_F12) {
-                    char p[64];
-                    snprintf(p, sizeof p, "shot_%03d.png", shot_no++);
-                    save_shot(p);
+                if (e.type == SDL_QUIT) quit = 1;
+                if (e.type == SDL_KEYDOWN && !e.key.repeat && !input_remapping()) {
+                    SDL_Keycode k = e.key.keysym.sym;
+                    int alt = (e.key.keysym.mod & KMOD_ALT) != 0;
+                    char path[1200];
+                    if (k == SDLK_ESCAPE) { if (osd_help_on()) osd_toggle_help(); else quit = 1; }
+                    else if (k == SDLK_F1) osd_toggle_help();
+                    else if (k == SDLK_F2) {
+                        g_set.tap_assist = !g_set.tap_assist;
+                        osd_message("TAP ASSIST %s", g_set.tap_assist ? "ON" : "OFF");
+                        settings_save();
+                    } else if (k == SDLK_F3) {
+                        g_set.crt = !g_set.crt;
+                        osd_message("CRT FILTER %s", g_set.crt ? "ON" : "OFF");
+                        settings_save();
+                    } else if (k == SDLK_F4) {
+                        g_set.widescreen = !g_set.widescreen;
+                        osd_message(g_set.widescreen ? "WIDESCREEN ON (EXPERIMENTAL)" : "WIDESCREEN OFF");
+                        settings_save();
+                    } else if (k == SDLK_F6) {
+                        g_set.scale_mode = (g_set.scale_mode + 1) % SCALE_MODES;
+                        osd_message("PICTURE: %s", osd_scale_name());
+                        settings_save();
+                    } else if (k == SDLK_F7 || k == SDLK_F8) {
+                        g_set.slot = (g_set.slot + (k == SDLK_F8 ? 1 : 7)) % 9 + 1;
+                        osd_message("SAVE SLOT %d", g_set.slot);
+                        settings_save();
+                    } else if (k == SDLK_F5 || k == SDLK_F9) {
+                        if (rec_in) osd_message("NOT WHILE REPLAYING");
+                        else if (k == SDLK_F5) {
+                            state_slot_path(path, sizeof path, g_set.slot);
+                            osd_message(state_save_file(path) ? "COULD NOT SAVE SLOT %d" : "STATE %d SAVED", g_set.slot);
+                        } else {
+                            state_slot_path(path, sizeof path, g_set.slot);
+                            if (state_load_file(path)) osd_message("SLOT %d IS EMPTY", g_set.slot);
+                            else {
+                                state_used = 1;
+                                rewind_clear();
+                                if (audio) SDL_ClearQueuedAudio(audio);
+                                rec_restart();
+                                osd_message("STATE %d LOADED", g_set.slot);
+                            }
+                        }
+                    } else if (k == SDLK_F10) input_start_remap();
+                    else if (k == SDLK_F11 || (k == SDLK_RETURN && alt)) {
+                        display_set_fullscreen(!g_set.fullscreen);
+                        settings_save();
+                    } else if (k == SDLK_F12) {
+                        snprintf(path, sizeof path, "shot_%03d.png", shot_no++);
+                        save_shot(path);
+                        osd_message("SCREENSHOT %s", path);
+                    }
                 }
-                if (e.type == SDL_CONTROLLERDEVICEADDED && !pad) pad = SDL_GameControllerOpen(e.cdevice.which);
-                if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_F2 && !e.key.repeat) {
-                    tap_assist = !tap_assist;
-                    tap_latched = 0;
-                    save_settings();
-                    set_title(win);
-                }
-                /* fresh presses start the tap-assist window (also catches taps shorter than a frame) */
-                if (e.type == SDL_KEYDOWN && !e.key.repeat)
-                    for (int i = 0; i < KEY_COUNT; i++)
-                        if (e.key.keysym.scancode == key_map[i].key) tap_pressed(key_map[i].bit);
-                if (e.type == SDL_CONTROLLERBUTTONDOWN)
-                    for (int i = 0; i < KEY_COUNT; i++)
-                        if (e.cbutton.button == key_map[i].button) tap_pressed(key_map[i].bit);
+                input_handle_event(&e);
             }
-            if (!replay_path) keys = live_keys(pad);
+            if (quit) break;
+            input_frame_tick();
+            if (!rec_in) keys = input_poll();
         }
         uint8_t sk = 0;
         script_keys(frame, &sk);
         if (script_taps) {                  /* test path: scripted presses count as live presses */
-            for (int b = 0; b < 8; b++)
-                if ((sk & (1 << b)) && !(prev_script & (1 << b))) tap_pressed((uint8_t)(1 << b));
+            input_tap_from_script((uint8_t)(sk & ~prev_script));
             prev_script = sk;
-            keys |= sk | tap_latched;
+            keys |= sk | input_tap_latched();
         } else
             keys |= sk;
-        if (rec_in) keys = frame < rec_in_len ? rec_in[frame] : 0;
-        g_pad[0] = keys;
-        if (rec_out && (max_frames < 0 || frame < max_frames)) {
-            fputc(keys, rec_out);
-            if (frame % 60 == 0) fflush(rec_out);
+        if (rec_in) keys = frame - rec_start < rec_in_len ? rec_in[frame - rec_start] : 0;
+
+        int emulate = 1;
+        if (!headless && input_remapping()) emulate = 0;          /* paused while changing controls */
+        int test_rewind = rewind_test_to > 0 && (int)shown >= rewind_test_from && (int)shown < rewind_test_to;
+        if (!headless && !rec_in && (input_rewind_held() || test_rewind)) {
+            emulate = 0;
+            if (!rewinding) { rewinding = 1; if (audio) SDL_ClearQueuedAudio(audio); }
+            if ((shown & 1) == 0) {           /* step back one snapshot every other shown frame */
+                if (rewind_pop() == 0) {
+                    g_pad[0] = 0;
+                    run_frame(g_frame_no);
+                    g_frame_no++;
+                    sound_out(0);
+                    osd_message("<< REWINDING - LET GO TO PLAY");
+                } else
+                    osd_message("CAN'T GO FURTHER BACK - LET GO TO PLAY");
+            }
+        } else if (rewinding) {
+            rewinding = 0;
+            rec_restart();
+            osd_message("PLAYING FROM HERE");
         }
-        if (max_frames >= 0 && frame >= max_frames) break;
 
-        unsigned reads_before = g_pad_reads;
-        run_frame(frame);
-        if (g_pad_reads != reads_before) tap_latched = 0;    /* the game has seen the taps */
-        frames_run = frame + 1;
-        sound_frame_done(frame);
-
-        {   /* sound: about 800 stereo frames per video frame */
-            static int16_t snd[4096 * 2];
-            int n = sound_take(snd, 4096);
-            if (wav && n) { fwrite(snd, 4, (size_t)n, wav); wav_bytes += (uint32_t)n * 4; }
-            /* keep the queue short (~70 ms) so sound stays in step with the picture */
-            if (audio && n && SDL_GetQueuedAudioSize(audio) < 48000 * 4 * 70 / 1000)
-                SDL_QueueAudio(audio, snd, (Uint32)n * 4);
+        if (emulate) {
+            g_pad[0] = keys;
+            if (rec_out && (max_frames < 0 || frame < max_frames)) {
+                fputc(keys, rec_out);
+                if (frame % 60 == 0) fflush(rec_out);
+            }
+            unsigned reads_before = g_pad_reads;
+            run_frame(frame);
+            if (g_pad_reads != reads_before) input_game_read_pad();   /* the game has seen the taps */
+            g_frame_no = frame + 1;
+            frames_run++;
+            if (!headless && frame % 4 == 0) rewind_push();
+            sound_frame_done(frame);
+            sound_out(!headless);
+            if (frame == save_state_frame && save_state_path)
+                fprintf(stderr, state_save_file(save_state_path) ? "Cannot save state %s\n" : "saved state %s\n",
+                        save_state_path);
+            for (int i = 0; i < nshots; i++)
+                if (shots[i].frame == frame) save_shot(shots[i].path);
+            if (log && frame % 60 == 0)
+                fprintf(stderr, "[frame %5d] pc %06X sr %04X\n", frame,
+                        m68k_get_reg(NULL, M68K_REG_PC), m68k_get_reg(NULL, M68K_REG_SR));
         }
-
-        for (int i = 0; i < nshots; i++)
-            if (shots[i].frame == frame) save_shot(shots[i].path);
-        if (log && frame % 60 == 0)
-            fprintf(stderr, "[frame %5d] pc %06X sr %04X\n", frame,
-                    m68k_get_reg(NULL, M68K_REG_PC), m68k_get_reg(NULL, M68K_REG_SR));
 
         if (!headless) {
-            SDL_UpdateTexture(tex, NULL, g_frame, SCREEN_W_MAX * 4);
-            SDL_Rect src = {0, 0, g_frame_width, VISIBLE_LINES};
-            SDL_RenderClear(ren);
-            SDL_RenderCopy(ren, tex, &src, NULL);
-            SDL_RenderPresent(ren);
+            display_present(&g_frame[0][0], g_frame_width, VISIBLE_LINES, SCREEN_W_MAX);
+            shown++;
             /* hold 60 frames per second even if vsync is off or the display is faster */
             next += perf_freq / 60;
             uint64_t now = SDL_GetPerformanceCounter();
@@ -498,11 +580,11 @@ int main(int argc, char **argv)
             else if (now - next > perf_freq / 10) next = now;
         }
     }
-    if (rec_out) { fclose(rec_out); fprintf(stderr, "input recording: %d frames\n", frames_run); }
+    if (rec_out) { fclose(rec_out); fprintf(stderr, "input recording closed\n"); }
     runlog_write(logdir, frames_run);
     native_finish();
     if (wav) { wav_header(); fclose(wav); fprintf(stderr, "sound saved to %s\n", wav_path); }
     if (pc_sample_from >= 0) print_pc_samples();
-    if (!headless) SDL_Quit();
+    if (!headless) { settings_save(); display_shutdown(); SDL_Quit(); }
     return 0;
 }

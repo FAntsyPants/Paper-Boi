@@ -31,11 +31,11 @@ SCRIPTS = {
 }
 
 
-def run(mode, frames, inputs, tag):
+def run(mode, frames, inputs, tag, start=0):
     out = BUILD / "lockstep"
     out.mkdir(exist_ok=True)
-    step = max(500, frames // 32 + 1)          # at most 32 checkpoints
-    checkpoints = list(range(step, frames, step))
+    step = max(500, (frames - start) // 32 + 1)    # at most 32 checkpoints
+    checkpoints = list(range(start + step, frames, step))
     args = [str(EXE), "--headless", "--no-runlog", "--native", mode, "--frames", str(frames),
             *inputs, "--wav", str(out / f"{tag}.wav")]
     for f in checkpoints:
@@ -61,21 +61,32 @@ def main():
         if not recs:
             sys.exit("No recordings in build/recordings (play the game in its window first).")
         a.replay = str(recs[-1])
+    start = 0
     if a.replay:
         rec = Path(a.replay)
-        a.frames = rec.stat().st_size - 8
+        data = rec.read_bytes()
+        if data[:6] == b"PBREC2":            # starts from a saved state: read its frame number
+            n = int.from_bytes(data[8:12], "little")
+            st = data[12:12 + n]
+            cpu_n = int.from_bytes(st[16:20], "little")
+            off = 20 + cpu_n + 8               # magic, crc, picture flag, cpu size, cpu, g_cycles
+            start = int.from_bytes(st[off:off + 4], "little")
+            length = len(data) - 12 - n
+        else:
+            length = len(data) - 8
+        a.frames = start + length
         inputs = ["--replay", str(rec.resolve())]
         label = f"recording {rec.name}"
-        print(f"Checking {rec.name}: {a.frames} frames ({a.frames / 3600:.1f} min)")
+        print(f"Checking {rec.name}: frames {start}-{a.frames} ({length / 3600:.1f} min)")
     else:
         inputs = ["--input", SCRIPTS[a.script]]
         label = f"{a.script} script"
     script = inputs
-    cps, out, _ = run("off", a.frames, script, "off")
+    cps, out, _ = run("off", a.frames, script, "off", start)
     modes = ["on", "shadow"] if a.mode == "shadow" else [a.mode]
     diffs = []
     for mode in modes:
-        _, _, err = run(mode, a.frames, script, mode)
+        _, _, err = run(mode, a.frames, script, mode, start)
         for line in err.splitlines():
             if line.startswith("shadow"):
                 print(line)

@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "genesis.h"
+#include "state.h"
 #include "m68k.h"
 
 Vdp      g_vdp;
@@ -21,6 +22,16 @@ void vdp_reset(void)
     memset(&g_vdp, 0, sizeof g_vdp);
     g_vdp.hint_counter = 0;
     g_vdp.vblank = 1;
+}
+
+/* ---------------------------------------------------------------- save states */
+void vdp_state(Ser *s, int with_picture)
+{
+    ser(s, &g_vdp, sizeof g_vdp);
+    if (with_picture) {
+        ser(s, &g_frame_width, sizeof g_frame_width);
+        ser(s, g_frame, sizeof g_frame);
+    }
 }
 
 /* ---------------------------------------------------------------- interrupts */
@@ -246,7 +257,12 @@ static inline int tile_pixel(int tile, int px, int py)
 /* Each line buffer entry: bits 0-5 palette*16+index, bit 6 priority, bit 7 opaque */
 static uint8_t lineA[SCREEN_W_MAX], lineB[SCREEN_W_MAX], lineS[SCREEN_W_MAX];
 
-static void draw_plane(uint8_t *out, int line, int width, int base, int plane, int win_from, int win_to)
+/* Widescreen (experimental): in 320-wide mode the line is drawn from screen x = -WS_EXTRA to
+ * 320 + WS_EXTRA. Line buffers are indexed by i = x - x0. The game only plans for 320 pixels,
+ * so the extra columns can show unfinished scenery or objects popping in. */
+int g_widescreen;
+
+static void draw_plane(uint8_t *out, int line, int x0, int total, int base, int plane, int win_from, int win_to)
 {
     static const int sizes[4] = {32, 64, 32, 128};
     int pw = sizes[R[16] & 3], ph = sizes[(R[16] >> 4) & 3];
@@ -259,9 +275,12 @@ static void draw_plane(uint8_t *out, int line, int width, int base, int plane, i
     }
     int ha = (hbase + hidx + plane * 2) & 0xFFFF;
     int hs = (g_vdp.vram[ha] << 8 | g_vdp.vram[ha + 1]) & 0x3FF;
-    for (int x = 0; x < width; x++) {
+    for (int i = 0; i < total; i++) {
+        int x = i + x0;
         if (x >= win_from && x < win_to) continue;   /* covered by the window */
-        int vs = (R[11] & 4) ? g_vdp.vsram[((x >> 4) * 2 + plane) % 40] : g_vdp.vsram[plane];
+        int col = x < 0 ? 0 : x >> 4;
+        if (col > 19) col = 19;
+        int vs = (R[11] & 4) ? g_vdp.vsram[col * 2 + plane] : g_vdp.vsram[plane];
         int sx = (x - hs) & (pw * 8 - 1);
         int sy = (line + vs) & (ph * 8 - 1);
         int ea = (base + ((sy >> 3) * pw + (sx >> 3)) * 2) & 0xFFFF;
@@ -271,14 +290,15 @@ static void draw_plane(uint8_t *out, int line, int width, int base, int plane, i
         if (e & 0x1000) py = 7 - py;
         int c = tile_pixel(e & 0x7FF, px, py);
         if (c)
-            out[x] = (uint8_t)(0x80 | ((e >> 15) << 6) | (((e >> 13) & 3) << 4) | c);
+            out[i] = (uint8_t)(0x80 | ((e >> 15) << 6) | (((e >> 13) & 3) << 4) | c);
     }
 }
 
-static void draw_window(uint8_t *out, int line, int width, int from, int to)
+static void draw_window(uint8_t *out, int line, int width, int from, int to, int x0)
 {
     int ww = width == 320 ? 64 : 32;
     int base = width == 320 ? (R[3] & 0x3C) << 10 : (R[3] & 0x3E) << 10;
+    out -= x0;                                       /* index by screen x */
     for (int x = from; x < to; x++) {
         int ea = (base + ((line >> 3) * ww + (x >> 3)) * 2) & 0xFFFF;
         uint16_t e = (uint16_t)(g_vdp.vram[ea] << 8 | g_vdp.vram[ea + 1]);
@@ -290,7 +310,7 @@ static void draw_window(uint8_t *out, int line, int width, int from, int to)
     }
 }
 
-static void draw_sprites(int line, int width)
+static void draw_sprites(int line, int width, int x0, int total)
 {
     int base = width == 320 ? (R[5] & 0x7E) << 9 : (R[5] & 0x7F) << 9;
     int max_total = width == 320 ? 80 : 64, max_line = width == 320 ? 20 : 16;
@@ -312,11 +332,11 @@ static void draw_sprites(int line, int width)
                     int tcx = (e & 0x0800) ? hsz - 1 - cx : cx;
                     int tile = ((e & 0x7FF) + tcx * vsz + (py >> 3)) & 0x7FF;
                     for (int px = 0; px < 8; px++) {
-                        int sx = x - 128 + cx * 8 + px;
-                        if (sx < 0 || sx >= width || (lineS[sx] & 0x80)) continue;
+                        int si = x - 128 + cx * 8 + px - x0;
+                        if (si < 0 || si >= total || (lineS[si] & 0x80)) continue;
                         int c = tile_pixel(tile, (e & 0x0800) ? 7 - px : px, py & 7);
                         if (c)
-                            lineS[sx] = (uint8_t)(0x80 | ((e >> 15) << 6) | (((e >> 13) & 3) << 4) | c);
+                            lineS[si] = (uint8_t)(0x80 | ((e >> 15) << 6) | (((e >> 13) & 3) << 4) | c);
                     }
                 }
             }
@@ -329,7 +349,9 @@ static void draw_sprites(int line, int width)
 static void render_line(int line)
 {
     int width = (R[12] & 0x81) ? 320 : 256;
-    g_frame_width = width;
+    int ws = g_widescreen && width == 320;
+    int x0 = ws ? -WS_EXTRA : 0, total = width - 2 * x0;
+    g_frame_width = total;
     uint32_t *out = g_frame[line];
     uint32_t bg = rgb(g_vdp.cram[R[7] & 0x3F]);
     if (!(R[1] & 0x40)) {                            /* display off */
@@ -353,12 +375,12 @@ static void render_line(int line)
     /* VDP_LAYERS (debug): bit 0 plane B, 1 plane A, 2 window, 3 sprites; default all */
     static int layers = -1;
     if (layers < 0) { const char *e = getenv("VDP_LAYERS"); layers = e ? atoi(e) : 15; }
-    if (layers & 1) draw_plane(lineB, line, width, (R[4] & 0x07) << 13, 1, 0, 0);
-    if (layers & 2) draw_plane(lineA, line, width, (R[2] & 0x38) << 10, 0, wfrom, wto);
-    if ((layers & 4) && wto > wfrom) draw_window(lineA, line, width, wfrom, wto);
-    if (layers & 8) draw_sprites(line, width);
+    if (layers & 1) draw_plane(lineB, line, x0, total, (R[4] & 0x07) << 13, 1, 0, 0);
+    if (layers & 2) draw_plane(lineA, line, x0, total, (R[2] & 0x38) << 10, 0, wfrom, wto);
+    if ((layers & 4) && wto > wfrom) draw_window(lineA, line, width, wfrom, wto, x0);
+    if (layers & 8) draw_sprites(line, width, x0, total);
 
-    for (int x = 0; x < width; x++) {
+    for (int x = 0; x < total; x++) {
         uint8_t pick = 0;
         uint8_t b = lineB[x], a = lineA[x], s = lineS[x];
         /* low B < low A < low S < high B < high A < high S */
@@ -370,9 +392,14 @@ static void render_line(int line)
         if ((s & 0xC0) == 0xC0) pick = s;
         out[x] = pick ? rgb(g_vdp.cram[pick & 0x3F]) : bg;
     }
-    if (R[0] & 0x20)                                 /* blank the leftmost 8 pixels */
+    if ((R[0] & 0x20) && !ws)                        /* blank the leftmost 8 pixels */
         for (int x = 0; x < 8; x++) out[x] = bg;
-    for (int x = width; x < SCREEN_W_MAX; x++) out[x] = 0;
+    if (ws && in_wv && (layers & 4)) {               /* full-width window line (score bar): the */
+        uint32_t left = out[-x0], right = out[-x0 + width - 1];   /* window has nothing at the */
+        for (int x = 0; x < -x0; x++) out[x] = left;               /* sides, so extend its edges */
+        for (int x = -x0 + width; x < total; x++) out[x] = right;
+    }
+    for (int x = total; x < SCREEN_W_MAX; x++) out[x] = 0;
 }
 
 /* ---------------------------------------------------------------- timing */

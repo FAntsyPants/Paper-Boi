@@ -13,6 +13,7 @@
 #include "genesis.h"
 #include "m68k.h"
 #include "musashi_extra.h"
+#include "state.h"
 
 uint8_t  g_rom[0x400000];
 uint32_t g_rom_size;
@@ -102,6 +103,17 @@ static void io_write8(uint32_t a, uint8_t v)
     case 0x0D: io_ctrl[2] = v; break;
     default: break;
     }
+}
+
+/* ---------------------------------------------------------------- save states */
+void bus_state(Ser *s)
+{
+    ser(s, g_ram, sizeof g_ram);
+    ser(s, g_zram, sizeof g_zram);
+    ser(s, io_data, sizeof io_data);
+    ser(s, io_ctrl, sizeof io_ctrl);
+    ser(s, &g_z80_busreq, sizeof g_z80_busreq);
+    ser(s, &g_z80_reset, sizeof g_z80_reset);
 }
 
 /* ---------------------------------------------------------------- byte access */

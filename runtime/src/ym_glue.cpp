@@ -3,6 +3,8 @@
 // The chip runs from the 68000 clock (~7.67 MHz) and makes one sample every 144 of its
 // clocks (~53,267 Hz). Its two timers are counted here in the same units: each generated
 // sample advances them by 144 clocks, so everything stays deterministic (no wall clock).
+#include <cstring>
+#include <vector>
 #include "ymfm_opn.h"
 
 namespace {
@@ -59,6 +61,30 @@ void ym_generate(int *left, int *right)
     *left = out.data[0];
     *right = out.data[1];
     host.advance(144);
+}
+
+// Save states: the chip's own save/restore plus our two timer counters.
+size_t ym_state_save(unsigned char *dst, size_t cap)
+{
+    std::vector<uint8_t> buf;
+    ymfm::ymfm_saved_state st(buf, true);
+    chip.save_restore(st);
+    size_t n = buf.size() + sizeof host.timer;
+    if (n <= cap) {
+        std::memcpy(dst, host.timer, sizeof host.timer);
+        std::memcpy(dst + sizeof host.timer, buf.data(), buf.size());
+    }
+    return n;
+}
+
+int ym_state_load(const unsigned char *src, size_t n)
+{
+    if (n < sizeof host.timer) return -1;
+    std::memcpy(host.timer, src, sizeof host.timer);
+    std::vector<uint8_t> buf(src + sizeof host.timer, src + n);
+    ymfm::ymfm_saved_state st(buf, false);
+    chip.save_restore(st);
+    return 0;
 }
 
 }  // extern "C"

@@ -8,7 +8,8 @@
 #define LINES_PER_FRAME   262          /* NTSC */
 #define CYCLES_PER_LINE   488          /* 68000 cycles per scan line (3420 master clocks / 7) */
 #define VISIBLE_LINES     224
-#define SCREEN_W_MAX      320
+#define WS_EXTRA          52           /* widescreen: extra pixels drawn on each side */
+#define SCREEN_W_MAX      (320 + 2 * WS_EXTRA)
 
 /* ---------------------------------------------------------------- memory (bus.c) */
 extern uint8_t  g_rom[0x400000];
@@ -47,7 +48,8 @@ typedef struct {
 extern Vdp g_vdp;
 
 extern uint32_t g_frame[VISIBLE_LINES][SCREEN_W_MAX];   /* 0x00RRGGBB */
-extern int      g_frame_width;                          /* 256 or 320 */
+extern int      g_frame_width;                          /* 256 or 320 (424 in widescreen) */
+extern int      g_widescreen;                           /* draw the extra side columns */
 
 void     vdp_reset(void);
 uint16_t vdp_read16(uint32_t a);
@@ -65,6 +67,7 @@ int      vdp_cycles_into_line(void);
 /* ---------------------------------------------------------------- timing (main.c) */
 extern uint64_t g_cycles;             /* 68000 cycles completed before the current slice */
 extern int      g_in_exec;            /* inside m68k_execute() */
+extern int      g_frame_no;           /* frames run so far (saved in states; scripts count from it) */
 uint64_t        cycles_now(void);
 
 /* ---------------------------------------------------------------- sound (sound.c, ym_glue.cpp) */

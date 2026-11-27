@@ -101,6 +101,11 @@ add_executable(paperboy
     runtime/src/runlog.c
     runtime/src/sound.c
     runtime/src/native.c
+    runtime/src/state.c
+    runtime/src/settings.c
+    runtime/src/osd.c
+    runtime/src/display.c
+    runtime/src/input.c
     runtime/src/png.c)
 target_include_directories(paperboy PRIVATE runtime/src)
 target_compile_options(paperboy PRIVATE -Wall -Wextra -Wno-unused-parameter -O2)

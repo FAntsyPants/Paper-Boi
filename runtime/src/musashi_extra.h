@@ -19,6 +19,9 @@ size_t mx_state_size(void);
 void   mx_save(void *buf);
 void   mx_load(const void *buf);
 void   mx_summary(MxRegs *r);
+size_t mx_portable_size(void);          /* CPU state for save states (no pointers) */
+void   mx_save_portable(void *buf);
+void   mx_load_portable(const void *buf);
 int    mx_get_int_level(void);           /* interrupt line level as the CPU sees it */
 void   mx_set_int_level(int level);
 

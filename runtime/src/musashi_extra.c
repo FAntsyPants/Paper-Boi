@@ -84,6 +84,28 @@ void mx_load(const void *buf)
     memcpy(&m68ki_initial_cycles, p + sizeof m68ki_cpu + sizeof(sint), sizeof(sint));
 }
 
+/* Portable CPU state for save states: everything before the pointer fields (timing tables and
+ * host callbacks, whose addresses change every run), plus the cycle counters. */
+#include <stddef.h>
+#define MX_PLAIN offsetof(m68ki_cpu_core, cyc_instruction)
+size_t mx_portable_size(void) { return MX_PLAIN + sizeof(sint) * 2; }
+
+void mx_save_portable(void *buf)
+{
+    char *p = buf;
+    memcpy(p, &m68ki_cpu, MX_PLAIN);
+    memcpy(p + MX_PLAIN, &m68ki_remaining_cycles, sizeof(sint));
+    memcpy(p + MX_PLAIN + sizeof(sint), &m68ki_initial_cycles, sizeof(sint));
+}
+
+void mx_load_portable(const void *buf)
+{
+    const char *p = buf;
+    memcpy(&m68ki_cpu, p, MX_PLAIN);
+    memcpy(&m68ki_remaining_cycles, p + MX_PLAIN, sizeof(sint));
+    memcpy(&m68ki_initial_cycles, p + MX_PLAIN + sizeof(sint), sizeof(sint));
+}
+
 int  mx_get_int_level(void)     { return (int)(CPU_INT_LEVEL >> 8); }
 void mx_set_int_level(int level) { CPU_INT_LEVEL = (uint)level << 8; }
 
