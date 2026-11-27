@@ -1,0 +1,10 @@
+# Copyrighted game data: never commit
+rom/
+*.md.rom
+*.gen
+*.smd
+*.bin
+# Generated output (rebuilt from ROM + annotations)
+build/
+generated/
+__pycache__/

@@ -1,0 +1,51 @@
+# Machine-readable annotations for the Paperboy (USA, Europe) ROM
+# SHA-1 10faaf47e585423eec45285be4f5ce1015ae3386. Human notes: Obsidian vault "Paperboy Recomp".
+
+[[function]]
+addr = 0x000212
+name = "Reset"
+
+[[function]]
+addr = 0x000210
+name = "ErrorTrap"   # target of 33 unused vectors and IRQ2
+
+[[function]]
+addr = 0x001E36
+name = "HBlank"
+
+[[function]]
+addr = 0x001ED2
+name = "VBlank"
+
+[[jumptable]]
+addr = 0x00020E   # SoftReset: jmp (a0) with a0 = reset vector
+targets = [0x000212]
+
+
+[[function]]
+addr = 0x001E0E
+name = "DisplayOff"   # waits for VBlank, clears display-enable bit in VDP reg 1 shadow $FFC00A, writes it
+
+[[function]]
+addr = 0x001E22
+name = "DisplayOn"    # waits for VBlank, sets display-enable bit in VDP reg 1 shadow $FFC00A, writes it
+
+[[data]]
+start = 0x0002A0
+end = 0x00030C    # start-up register table (lea'd at $000222)
+
+[[data]]
+start = 0x001DE6
+end = 0x001E0E    # ASCII character map "ABC..."
+
+[[data]]
+start = 0x002DE4
+end = 0x002DEC    # 8-byte table
+
+[[data]]
+start = 0x00349C
+end = 0x003D20    # text strings and tables
+
+[[function]]
+addr = 0x003D20
+name = "MainProgram"   # jumped to at the end of Reset
