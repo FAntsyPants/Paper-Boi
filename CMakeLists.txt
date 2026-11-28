@@ -124,6 +124,7 @@ set(RUNTIME_SOURCES
     runtime/src/display.c
     runtime/src/input.c
     runtime/src/widescreen.c
+    runtime/src/touch.c
     runtime/src/platform.c
     runtime/src/png.c)
 if(ANDROID)

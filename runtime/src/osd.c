@@ -69,6 +69,7 @@ static const Glyph font[] = {
     {'*', {".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "....."}},
     {'[', {".###.", ".#...", ".#...", ".#...", ".#...", ".#...", ".###."}},
     {']', {".###.", "...#.", "...#.", "...#.", "...#.", "...#.", ".###."}},
+    {'^', {"..#..", ".###.", "#####", "..#..", "..#..", "..#..", "....."}},
     {'|', {"..#..", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."}},
 };
 #define FONT_COUNT (sizeof font / sizeof font[0])
@@ -79,6 +80,11 @@ static const Glyph *glyph(char c)
     for (size_t i = 0; i < FONT_COUNT; i++)
         if (font[i].c == c) return &font[i];
     return &font[FONT_COUNT - 1];      /* unknown character: '|' */
+}
+
+const char *const *osd_glyph_rows(char c)
+{
+    return glyph(c)->r;
 }
 
 int osd_font_check(void)

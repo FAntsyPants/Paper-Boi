@@ -26,6 +26,7 @@ typedef struct {
     int widescreen;          /* 0 off, 1 wider picture, 2 wider picture with soft (faded) sides */
     int slot;                /* save-state slot 1-9 */
     int analog_steer;        /* left stick steers (proportional) */
+    int touch_mode;          /* on-screen touch controls: 0 auto, 1 always, 2 off */
     int key[B_COUNT];        /* SDL_Scancode, 0 = none */
     int button[B_COUNT];     /* SDL_GameControllerButton, PADBTN_*_TRIGGER or PADBTN_NONE */
 } Settings;

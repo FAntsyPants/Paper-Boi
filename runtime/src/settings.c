@@ -94,6 +94,7 @@ void settings_load(void)
         else if (!strcmp(k, "widescreen")) { int w = atoi(v); g_set.widescreen = w < 0 ? 0 : w > 2 ? 2 : w; }
         else if (!strcmp(k, "slot")) { int s = atoi(v); g_set.slot = s >= 1 && s <= 9 ? s : 1; }
         else if (!strcmp(k, "analog_steer")) g_set.analog_steer = atoi(v) != 0;
+        else if (!strcmp(k, "touch_mode")) { int t = atoi(v); g_set.touch_mode = t < 0 || t > 2 ? 0 : t; }
         else for (int b = 0; b < B_COUNT; b++) {
             char name[64];
             snprintf(name, sizeof name, "key.%s", ids[b]);
@@ -109,9 +110,9 @@ void settings_save(void)
 {
     FILE *f = fopen(path, "w");
     if (!f) return;
-    fprintf(f, "tap_assist=%d\nscale_mode=%d\nfullscreen=%d\ncrt=%d\nwidescreen=%d\nslot=%d\nanalog_steer=%d\n",
+    fprintf(f, "tap_assist=%d\nscale_mode=%d\nfullscreen=%d\ncrt=%d\nwidescreen=%d\nslot=%d\nanalog_steer=%d\ntouch_mode=%d\n",
             g_set.tap_assist, g_set.scale_mode, g_set.fullscreen, g_set.crt, g_set.widescreen, g_set.slot,
-            g_set.analog_steer);
+            g_set.analog_steer, g_set.touch_mode);
     for (int b = 0; b < B_COUNT; b++) {
         fprintf(f, "key.%s=%s\n", ids[b], settings_key_name(g_set.key[b]));
         fprintf(f, "button.%s=%s\n", ids[b], settings_button_name(g_set.button[b]));

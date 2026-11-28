@@ -16,6 +16,7 @@
 #include "display.h"
 #include "osd.h"
 #include "settings.h"
+#include "touch.h"
 
 static SDL_Window   *win;
 static SDL_Renderer *ren;
@@ -25,7 +26,7 @@ static uint32_t      disp[VISIBLE_LINES * SCREEN_W_MAX];
 
 SDL_Window *display_window(void) { return win; }
 
-int display_init(int scale)
+int display_init(int scale, int win_w, int win_h)
 {
 #ifdef __ANDROID__
     /* Phones: always full screen, sideways. (SDL treats a resizable window as "any orientation",
@@ -34,7 +35,8 @@ int display_init(int scale)
     win = SDL_CreateWindow("Paperboy", 0, 0, 0, 0, SDL_WINDOW_FULLSCREEN_DESKTOP | SDL_WINDOW_ALLOW_HIGHDPI);
 #else
     win = SDL_CreateWindow("Paperboy", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                           320 * scale, 240 * scale, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+                           win_w > 0 ? win_w : 320 * scale, win_h > 0 ? win_h : 240 * scale,
+                           SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
 #endif
     if (!win) return -1;
     ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC |
@@ -112,6 +114,7 @@ void display_present(const uint32_t *frame, int w, int h, int stride)
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
     SDL_RenderCopy(ren, pre_tex, NULL, &dst);
+    touch_draw(ren, ow, oh);                     /* on-screen controls / touch menu, full resolution */
     display_test_shot(ow, oh);
     SDL_RenderPresent(ren);
 }

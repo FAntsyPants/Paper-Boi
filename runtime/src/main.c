@@ -21,6 +21,8 @@
  *   --widescreen-soft   (testing) the wider picture with faded sides
  *   --settings FILE     (testing) read/write this settings file instead of settings.ini
  *   --rec-dir DIR       (testing) put automatic recordings in DIR
+ *   --window WxH        (testing) exact window size, e.g. a phone's shape
+ * TOUCH_SCRIPT="N:fx:fy:d|m|u,..." (testing) presses the on-screen touch controls at shown frame N
  * Test hooks (environment): DISPLAY_SHOT=N:FILE.png saves what the window shows at shown frame N;
  * OSD_HELP=1 opens the help panel at start; REWIND_TEST=A-B holds rewind for shown frames A..B-1.
  *   --native MODE       off (interpreter only), on (translated code; default when built in),
@@ -43,6 +45,8 @@
 #include "display.h"
 #include "input.h"
 #include "platform.h"
+#include "actions.h"
+#include "touch.h"
 
 #define ROM_CRC32 0x0A44819Bu
 
@@ -324,6 +328,91 @@ static void state_slot_path(char *out, size_t n, int slot)
     exe_dir_path(out, n, name);
 }
 
+/* ---------------------------------------------------------------- actions (keys and touch menu) */
+static int quit, shot_no;
+
+static void do_action(int act)
+{
+    char path[1200];
+    switch (act) {
+    case ACT_NONE:
+        break;
+    case ACT_RESUME:
+        if (touch_menu_open()) touch_menu_toggle();
+        break;
+    case ACT_HELP:
+        osd_toggle_help();
+        break;
+    case ACT_QUIT:
+        quit = 1;
+        break;
+    case ACT_TAP:
+        g_set.tap_assist = !g_set.tap_assist;
+        osd_message("TAP ASSIST %s", g_set.tap_assist ? "ON" : "OFF");
+        settings_save();
+        break;
+    case ACT_CRT:
+        g_set.crt = !g_set.crt;
+        osd_message("CRT FILTER %s", g_set.crt ? "ON" : "OFF");
+        settings_save();
+        break;
+    case ACT_WIDE:
+        g_set.widescreen = (g_set.widescreen + 1) % 3;
+        osd_message(g_set.widescreen == 0 ? "WIDESCREEN OFF"
+                    : g_set.widescreen == 1 ? "WIDESCREEN ON" : "WIDESCREEN + SOFT EDGES");
+        settings_save();
+        break;
+    case ACT_PICTURE:
+        g_set.scale_mode = (g_set.scale_mode + 1) % SCALE_MODES;
+        osd_message("PICTURE: %s", osd_scale_name());
+        settings_save();
+        break;
+    case ACT_SLOT_DOWN:
+    case ACT_SLOT_UP:
+        g_set.slot = (g_set.slot + (act == ACT_SLOT_UP ? 1 : 7)) % 9 + 1;
+        osd_message("SAVE SLOT %d", g_set.slot);
+        settings_save();
+        break;
+    case ACT_SAVE:
+    case ACT_LOAD:
+        if (rec_in) { osd_message("NOT WHILE REPLAYING"); break; }
+        state_slot_path(path, sizeof path, g_set.slot);
+        if (act == ACT_SAVE) {
+            osd_message(state_save_file(path) ? "COULD NOT SAVE SLOT %d" : "STATE %d SAVED", g_set.slot);
+        } else if (state_load_file(path)) {
+            osd_message("SLOT %d IS EMPTY", g_set.slot);
+        } else {
+            state_used = 1;
+            rewind_clear();
+            ws_reset();
+            if (audio) SDL_ClearQueuedAudio(audio);
+            rec_restart();
+            osd_message("STATE %d LOADED", g_set.slot);
+        }
+        break;
+    case ACT_REMAP:
+        input_start_remap();
+        break;
+    case ACT_FULLSCREEN:
+        display_set_fullscreen(!g_set.fullscreen);
+        settings_save();
+        break;
+    case ACT_SHOT: {
+        char name[32];
+        snprintf(name, sizeof name, "shot_%03d.png", shot_no++);
+        app_path(path, sizeof path, name);   /* next to the exe / in app storage */
+        save_shot(path);
+        osd_message("SCREENSHOT %s", name);
+        break;
+    }
+    case ACT_TOUCH_MODE:
+        g_set.touch_mode = (g_set.touch_mode + 1) % 3;
+        osd_message("TOUCH CONTROLS: %s", g_set.touch_mode == 0 ? "AUTO" : g_set.touch_mode == 1 ? "ON" : "OFF");
+        settings_save();
+        break;
+    }
+}
+
 /* ---------------------------------------------------------------- main */
 int main(int argc, char **argv)
 {
@@ -331,7 +420,7 @@ int main(int argc, char **argv)
     int headless = 0, max_frames = -1, scale = 3, log = 0, mute = 0;
     const char *wav_path = NULL, *record_path = NULL, *replay_path = NULL;
     const char *save_state_path = NULL, *load_state_path = NULL, *rec_dir_opt = NULL;
-    int no_record = 0, script_taps = 0, save_state_frame = -1, widescreen_opt = 0;
+    int no_record = 0, script_taps = 0, save_state_frame = -1, widescreen_opt = 0, win_w = 0, win_h = 0;
     int native_mode = nat_entry_count > 0 ? 1 : 0;
     uint8_t prev_script = 0;
     for (int i = 1; i < argc; i++) {
@@ -352,6 +441,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--widescreen-soft")) widescreen_opt = 2;
         else if (!strcmp(argv[i], "--settings") && i + 1 < argc) settings_use_file(argv[++i]);
         else if (!strcmp(argv[i], "--rec-dir") && i + 1 < argc) rec_dir_opt = argv[++i];
+        else if (!strcmp(argv[i], "--window") && i + 1 < argc) sscanf(argv[++i], "%dx%d", &win_w, &win_h);
         else if (!strcmp(argv[i], "--load-state") && i + 1 < argc) load_state_path = argv[++i];
         else if (!strcmp(argv[i], "--save-state") && i + 1 < argc) {
             const char *s = argv[++i], *c = strchr(s, ':');
@@ -424,7 +514,7 @@ int main(int argc, char **argv)
             return 1;
         }
         SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
-        if (display_init(scale)) { fprintf(stderr, "No window: %s\n", SDL_GetError()); return 1; }
+        if (display_init(scale, win_w, win_h)) { fprintf(stderr, "No window: %s\n", SDL_GetError()); return 1; }
         if (!mute) {
             SDL_AudioSpec want = {0}, have;
             want.freq = 48000;
@@ -455,13 +545,12 @@ int main(int argc, char **argv)
     exe_dir_path(logdir, sizeof logdir, "runlogs");
     make_dir(logdir);
 
-    int frames_run = 0, quit = 0, rewinding = 0;
+    int frames_run = 0, rewinding = 0;
     int rewind_test_from = 0, rewind_test_to = 0;     /* test hook REWIND_TEST=FROM-TO (shown frames) */
     if (getenv("REWIND_TEST")) sscanf(getenv("REWIND_TEST"), "%d-%d", &rewind_test_from, &rewind_test_to);
     unsigned shown = 0;
     uint64_t perf_freq = headless ? 1 : SDL_GetPerformanceFrequency();
     uint64_t next = headless ? 0 : SDL_GetPerformanceCounter();
-    int shot_no = 0;
     while (!quit && (max_frames < 0 || g_frame_no < max_frames)) {
         int frame = g_frame_no;
         uint8_t keys = 0;
@@ -470,69 +559,40 @@ int main(int argc, char **argv)
 
         if (!headless) {
             SDL_Event e;
+            touch_test_events(shown);            /* test hook TOUCH_SCRIPT */
             while (SDL_PollEvent(&e)) {
                 if (e.type == SDL_QUIT) quit = 1;
+                if (e.type == SDL_APP_WILLENTERBACKGROUND) {   /* phone: the app may be closed later */
+                    settings_save();
+                    if (rec_out) fflush(rec_out);
+                }
                 if (e.type == SDL_KEYDOWN && !e.key.repeat && !input_remapping()) {
                     SDL_Keycode k = e.key.keysym.sym;
                     int alt = (e.key.keysym.mod & KMOD_ALT) != 0;
-                    char path[1200];
-                    if (k == SDLK_ESCAPE) { if (osd_help_on()) osd_toggle_help(); else quit = 1; }
-                    else if (k == SDLK_F1) osd_toggle_help();
-                    else if (k == SDLK_F2) {
-                        g_set.tap_assist = !g_set.tap_assist;
-                        osd_message("TAP ASSIST %s", g_set.tap_assist ? "ON" : "OFF");
-                        settings_save();
-                    } else if (k == SDLK_F3) {
-                        g_set.crt = !g_set.crt;
-                        osd_message("CRT FILTER %s", g_set.crt ? "ON" : "OFF");
-                        settings_save();
-                    } else if (k == SDLK_F4) {
-                        g_set.widescreen = (g_set.widescreen + 1) % 3;
-                        osd_message(g_set.widescreen == 0 ? "WIDESCREEN OFF"
-                                    : g_set.widescreen == 1 ? "WIDESCREEN ON" : "WIDESCREEN + SOFT EDGES");
-                        settings_save();
-                    } else if (k == SDLK_F6) {
-                        g_set.scale_mode = (g_set.scale_mode + 1) % SCALE_MODES;
-                        osd_message("PICTURE: %s", osd_scale_name());
-                        settings_save();
-                    } else if (k == SDLK_F7 || k == SDLK_F8) {
-                        g_set.slot = (g_set.slot + (k == SDLK_F8 ? 1 : 7)) % 9 + 1;
-                        osd_message("SAVE SLOT %d", g_set.slot);
-                        settings_save();
-                    } else if (k == SDLK_F5 || k == SDLK_F9) {
-                        if (rec_in) osd_message("NOT WHILE REPLAYING");
-                        else if (k == SDLK_F5) {
-                            state_slot_path(path, sizeof path, g_set.slot);
-                            osd_message(state_save_file(path) ? "COULD NOT SAVE SLOT %d" : "STATE %d SAVED", g_set.slot);
-                        } else {
-                            state_slot_path(path, sizeof path, g_set.slot);
-                            if (state_load_file(path)) osd_message("SLOT %d IS EMPTY", g_set.slot);
-                            else {
-                                state_used = 1;
-                                rewind_clear();
-                                ws_reset();
-                                if (audio) SDL_ClearQueuedAudio(audio);
-                                rec_restart();
-                                osd_message("STATE %d LOADED", g_set.slot);
-                            }
-                        }
-                    } else if (k == SDLK_F10) input_start_remap();
-                    else if (k == SDLK_F11 || (k == SDLK_RETURN && alt)) {
-                        display_set_fullscreen(!g_set.fullscreen);
-                        settings_save();
-                    } else if (k == SDLK_F12) {
-                        char name[32];
-                        snprintf(name, sizeof name, "shot_%03d.png", shot_no++);
-                        app_path(path, sizeof path, name);   /* next to the exe / in app storage */
-                        save_shot(path);
-                        osd_message("SCREENSHOT %s", name);
-                    }
+                    int act = ACT_NONE;
+                    if (k == SDLK_ESCAPE) act = touch_menu_open() ? ACT_RESUME : osd_help_on() ? ACT_HELP : ACT_QUIT;
+                    else if (k == SDLK_AC_BACK) touch_menu_toggle();      /* Android back gesture */
+                    else if (k == SDLK_F1) act = ACT_HELP;
+                    else if (k == SDLK_F2) act = ACT_TAP;
+                    else if (k == SDLK_F3) act = ACT_CRT;
+                    else if (k == SDLK_F4) act = ACT_WIDE;
+                    else if (k == SDLK_F5) act = ACT_SAVE;
+                    else if (k == SDLK_F6) act = ACT_PICTURE;
+                    else if (k == SDLK_F7) act = ACT_SLOT_DOWN;
+                    else if (k == SDLK_F8) act = ACT_SLOT_UP;
+                    else if (k == SDLK_F9) act = ACT_LOAD;
+                    else if (k == SDLK_F10) act = ACT_REMAP;
+                    else if (k == SDLK_F11 || (k == SDLK_RETURN && alt)) act = ACT_FULLSCREEN;
+                    else if (k == SDLK_F12) act = ACT_SHOT;
+                    do_action(act);
                 }
+                touch_event(&e);
                 input_handle_event(&e);
             }
+            do_action(touch_take_action());
             if (quit) break;
             input_frame_tick();
-            if (!rec_in) keys = input_poll();
+            if (!rec_in) keys = (uint8_t)(input_poll() | touch_pad());
         }
         uint8_t sk = 0;
         script_keys(frame, &sk);
@@ -545,9 +605,9 @@ int main(int argc, char **argv)
         if (rec_in) keys = frame - rec_start < rec_in_len ? rec_in[frame - rec_start] : 0;
 
         int emulate = 1;
-        if (!headless && input_remapping()) emulate = 0;          /* paused while changing controls */
+        if (!headless && (input_remapping() || touch_menu_open())) emulate = 0;   /* paused in menus */
         int test_rewind = rewind_test_to > 0 && (int)shown >= rewind_test_from && (int)shown < rewind_test_to;
-        if (!headless && !rec_in && (input_rewind_held() || test_rewind)) {
+        if (!headless && !rec_in && !touch_menu_open() && (input_rewind_held() || touch_rewind_held() || test_rewind)) {
             emulate = 0;
             if (!rewinding) { rewinding = 1; if (audio) SDL_ClearQueuedAudio(audio); }
             if ((shown & 1) == 0) {           /* step back one snapshot every other shown frame */
