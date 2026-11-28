@@ -99,7 +99,10 @@ target_compile_options(ymglue PRIVATE -w -O2)
 
 # Translated game code from tools/recomp.py (local only, never shared), or an empty stub.
 # Compiled with Musashi's internal header and settings: it works on Musashi's registers.
-if(EXISTS ${CMAKE_SOURCE_DIR}/generated/native_table.c)
+# PB_NO_GAME_CODE=ON always uses the stub: a build with none of the game in it, which runs the
+# player's own ROM on the 68000 interpreter (the "bring your own ROM" Android app).
+option(PB_NO_GAME_CODE "Build without the translated game code (interpreter only)" OFF)
+if(NOT PB_NO_GAME_CODE AND EXISTS ${CMAKE_SOURCE_DIR}/generated/native_table.c)
     file(GLOB NATIVE_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/generated/*.c)
 else()
     set(NATIVE_SOURCES runtime/src/native_stub.c)

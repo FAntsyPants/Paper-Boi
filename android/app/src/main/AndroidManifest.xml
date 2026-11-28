@@ -10,10 +10,21 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
-        android:label="Paperboy"
+        android:label="${appLabel}"
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+
+        <!-- Starts first: asks for the ROM file if it isn't there yet, then opens the game. -->
+        <activity
+            android:name=".RomPickerActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".PaperboyActivity"
@@ -22,10 +33,6 @@
             android:launchMode="singleInstance"
             android:preferMinimalPostProcessing="true"
             android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
         </activity>
     </application>
 </manifest>
