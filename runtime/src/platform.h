@@ -2,6 +2,7 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 #include <stddef.h>
+#include <stdint.h>
 
 /* The folder for settings, states, recordings and logs, ending in '/'.
  *   Windows: the folder of paperboy.exe (build\)
@@ -17,5 +18,9 @@ void        make_dir(const char *path);
 
 /* Default ROM location. */
 void        default_rom_path(char *out, size_t n);
+
+/* Look in the exe's folder for a ROM file (.md .bin .gen .smd, any name) whose CRC32 is crc.
+ * Returns 1 and the path in out if found. (Windows/desktop; downloads put the ROM there.) */
+int         find_rom_near_exe(char *out, size_t n, uint32_t crc);
 
 #endif

@@ -1,7 +1,10 @@
 /* Paperboy native runtime: entry point and frame loop.
  *
  * Usage: paperboy [options]
- *   --rom PATH          ROM file (default: ..\rom\Paperboy (USA, Europe).md next to the exe)
+ *   --rom PATH          ROM file. Default: "Paperboy (USA, Europe).md" next to the exe, then
+ *                       ..\rom\ (source checkout), then any .md/.bin/.gen/.smd file next to the
+ *                       exe that is the right ROM. A bare file name (drag a ROM onto the exe)
+ *                       works like --rom.
  *   --headless          no window; runs as fast as possible (default settings, ignores settings.ini)
  *   --frames N          stop after frame N
  *   --input "F:KEYS,..." from frame F hold KEYS (U D L R A B C S, '-' = none)
@@ -458,14 +461,27 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc && nshots < 64) {
             const char *s = argv[++i], *c = strchr(s, ':');
             if (c) { shots[nshots].frame = atoi(s); snprintf(shots[nshots].path, 260, "%s", c + 1); nshots++; }
+        } else if (argv[i][0] != '-' && !rom_path[0]) {
+            snprintf(rom_path, sizeof rom_path, "%s", argv[i]);   /* a ROM dragged onto the exe */
         } else { fprintf(stderr, "Unknown option: %s\n", argv[i]); return 1; }
     }
-    if (!rom_path[0]) default_rom_path(rom_path, sizeof rom_path);
+    if (!rom_path[0]) {
+        default_rom_path(rom_path, sizeof rom_path);
+        FILE *f = fopen(rom_path, "rb");
+        if (f) fclose(f);
+        else find_rom_near_exe(rom_path, sizeof rom_path, ROM_CRC32);
+    }
     if (load_rom(rom_path)) {
         if (!headless) {                 /* say where the ROM should go, instead of closing silently */
             char msg[1400];
+#ifdef __ANDROID__
             snprintf(msg, sizeof msg, "The Paperboy ROM was not found.\n\nPlease copy\n  Paperboy (USA, Europe).md\nto\n  %s",
                      rom_path);
+#else
+            snprintf(msg, sizeof msg, "The Paperboy ROM was not found.\n\nPut your Paperboy (USA, Europe) Sega Genesis "
+                     "ROM file (unzipped, any name) in this folder:\n  %s\n\nor drag the ROM file onto paperboy.exe.",
+                     app_dir());
+#endif
             SDL_Log("%s", msg);
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Paperboy", msg, NULL);
         }
