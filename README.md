@@ -2,7 +2,7 @@
 
 **A native PC and Android port of *Paperboy* for the Sega Genesis / Mega Drive (Tengen, 1991), built by statically recompiling the game's 68000 code into C.**
 
-Deliver the papers, dodge the traffic and break a few windows. It now runs as a native Windows program or Android app, with save states, rewind, widescreen, a CRT filter, analog steering and touch controls.
+Deliver the papers, dodge the traffic and break a few windows. It now runs as a native Windows program or Android app, with save states, rewind, widescreen, a CRT filter and analog steering. On Android, a game controller is recommended; touch controls are there too.
 
 ![Gameplay](docs/screenshots/gameplay.png)
 
@@ -36,9 +36,9 @@ Deliver the papers, dodge the traffic and break a few windows. It now runs as a 
 - Settings are remembered between sessions.
 
 **Android**
-- **Touch controls:** a floating D-pad that steers in proportion, A/B/C in the Genesis layout, START, a menu button and a hold-to-rewind button.
+- **Best with a game controller.** Any Bluetooth or USB controller Android recognises works, with analog steering on the stick and accelerate and brake on the triggers. The touch controls hide while you use it and come back when you touch the screen.
+- **Touch controls** if you have no controller: a floating D-pad, A/B/C in the Genesis layout, START, a menu button and a hold-to-rewind button.
 - **Touch menu** for everything the PC's F-keys do: save and load, picture, CRT, widescreen, tap assist and more.
-- Game controllers work too. The touch controls hide when you use one and come back when you touch the screen.
 - **Choose your ROM on first launch** with Android's file picker. A `.zip` is fine.
 
 | Widescreen | CRT filter |
@@ -65,6 +65,7 @@ Settings, save states and recordings are kept next to `paperboy.exe`.
 ### Android (7.0 or later, 64-bit ARM)
 1. Download `PaperBoi-android-arm64.apk` on your phone and open it. Android will ask you to allow installs from the app you opened it with, such as your browser or Files.
 2. Open **Paperboy (BYO ROM)** and tap **Choose ROM file**. Pick your ROM, zipped or not. It's checked and copied into the app, and you're only asked once.
+3. **Connect a game controller** (recommended): pair it in Android's Bluetooth settings or plug it in, and just start pressing buttons. Without one, the touch controls work, but a real D-pad or stick is much easier for steering around traffic. Press **Select** (Back / View) on the controller to open the menu.
 
 ---
 
@@ -77,6 +78,7 @@ Settings, save states and recordings are kept next to `paperboy.exe`.
 | A / B / C | Z / X / C | A / B / X | A / B / C |
 | START | Enter | Start | START |
 | Rewind (hold) | Backspace | Left shoulder | `<<` |
+| Menu | | Select (Back / View) | MENU |
 
 | Key | Action |
 |---|---|
@@ -92,7 +94,7 @@ Settings, save states and recordings are kept next to `paperboy.exe`.
 | F12 | Screenshot |
 | Esc | Quit |
 
-On Android, **MENU** (or the Back gesture) opens the same options.
+The menu has the same options as the F-keys. Open it with **Select** on a controller, or on Android with **MENU** or the Back gesture. Move with the D-pad or stick (or the arrow keys), press **A** (or Enter) to choose, and **B** to go back to the game.
 
 ---
 

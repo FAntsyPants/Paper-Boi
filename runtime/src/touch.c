@@ -37,7 +37,7 @@ typedef struct { SDL_FingerID id; int ctl; float x, y; int used; float ax, ay; }
 #define MAXF 10
 static Finger fingers[MAXF];
 
-static int      menu_open, pending_action;
+static int      menu_open, pending_action, sel;    /* sel: highlighted menu item */
 static uint32_t last_touch, last_pad;      /* SDL ticks of the last touch / controller use */
 static int      touched_ever, forced;
 static double   steer_acc;
@@ -131,15 +131,82 @@ static Box item_box(int i, int n)
     return b;
 }
 
+static void set_menu(int open)
+{
+    if (open && !menu_open) sel = 0;
+    if (!open && menu_open) input_hold_until_release();   /* the closing press doesn't reach the game */
+    menu_open = open;
+}
+
 int  touch_menu_open(void)   { return menu_open; }
-void touch_menu_toggle(void) { menu_open = !menu_open; }
+void touch_menu_toggle(void) { set_menu(!menu_open); }
 
 int touch_take_action(void)
 {
     int a = pending_action;
     pending_action = ACT_NONE;
-    if (a == ACT_RESUME || a == ACT_QUIT) menu_open = 0;
+    if (a == ACT_RESUME || a == ACT_QUIT) set_menu(0);
     return a;
+}
+
+/* Moving the highlight. Items 3 and 4 (SLOT - / SLOT +) share a row. */
+static void menu_move(int dir)        /* 'u' 'd' 'l' 'r' */
+{
+    char text[16][48];
+    int acts[16], n = menu_items(text, acts);
+    if (dir == 'd') sel = sel == 2 ? 3 : (sel == 3 || sel == 4) ? 5 : (sel + 1) % n;
+    else if (dir == 'u') sel = sel == 0 ? n - 1 : sel == 5 ? 3 : sel == 4 ? 2 : sel - 1;
+    else if (sel == 3 || sel == 4) sel = dir == 'l' ? 3 : 4;
+}
+
+static void menu_choose(void)
+{
+    char text[16][48];
+    int acts[16];
+    menu_items(text, acts);
+    pending_action = acts[sel];
+}
+
+/* Controller and keyboard in the menu. SELECT (BACK / VIEW) opens and closes it, unless a binding
+ * uses that button. D-pad or left stick moves, A chooses, B or START resumes. Keyboard: arrows,
+ * Enter or Space chooses (Esc resumes, in main.c). Returns 1 if the event was used. */
+static int menu_controls(const SDL_Event *e)
+{
+    static int stick_x, stick_y;      /* -1, 0, 1: the left stick's last direction */
+    if (e->type == SDL_CONTROLLERBUTTONDOWN) {
+        int b = e->cbutton.button;
+        if (b == SDL_CONTROLLER_BUTTON_BACK && !input_button_bound(b)) { set_menu(!menu_open); return 1; }
+        if (!menu_open) return 0;
+        if (b == SDL_CONTROLLER_BUTTON_DPAD_UP) menu_move('u');
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_DOWN) menu_move('d');
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_LEFT) menu_move('l');
+        else if (b == SDL_CONTROLLER_BUTTON_DPAD_RIGHT) menu_move('r');
+        else if (b == SDL_CONTROLLER_BUTTON_A) menu_choose();
+        else if (b == SDL_CONTROLLER_BUTTON_B || b == SDL_CONTROLLER_BUTTON_START) pending_action = ACT_RESUME;
+        return 1;
+    }
+    if (e->type == SDL_CONTROLLERAXISMOTION &&
+        (e->caxis.axis == SDL_CONTROLLER_AXIS_LEFTX || e->caxis.axis == SDL_CONTROLLER_AXIS_LEFTY)) {
+        int v = e->caxis.value, *st = e->caxis.axis == SDL_CONTROLLER_AXIS_LEFTX ? &stick_x : &stick_y;
+        int now = v < -20000 ? -1 : v > 20000 ? 1 : (abs(v) < 12000 ? 0 : *st);   /* with hysteresis */
+        if (now != *st) {
+            *st = now;
+            if (menu_open && now)
+                menu_move(st == &stick_x ? (now < 0 ? 'l' : 'r') : (now < 0 ? 'u' : 'd'));
+        }
+        return menu_open;
+    }
+    if (e->type == SDL_KEYDOWN && menu_open && !(e->key.keysym.mod & KMOD_ALT)) {
+        SDL_Keycode k = e->key.keysym.sym;
+        if (k == SDLK_UP) menu_move('u');
+        else if (k == SDLK_DOWN) menu_move('d');
+        else if (k == SDLK_LEFT) menu_move('l');
+        else if (k == SDLK_RIGHT) menu_move('r');
+        else if ((k == SDLK_RETURN || k == SDLK_KP_ENTER || k == SDLK_SPACE) && !e->key.repeat) menu_choose();
+        else return 0;
+        return 1;
+    }
+    return 0;
 }
 
 /* ---------------------------------------------------------------- events */
@@ -159,6 +226,7 @@ void touch_event(const SDL_Event *e)
     if (e->type == SDL_CONTROLLERBUTTONDOWN ||
         (e->type == SDL_CONTROLLERAXISMOTION && abs(e->caxis.value) > 12000))
         last_pad = SDL_GetTicks() | 1;
+    if (menu_controls(e)) return;
     if (e->type != SDL_FINGERDOWN && e->type != SDL_FINGERUP && e->type != SDL_FINGERMOTION) return;
     if (!L.ow) return;                    /* not drawn yet: no layout */
     float x = e->tfinger.x * L.ow, y = e->tfinger.y * L.oh;
@@ -170,11 +238,11 @@ void touch_event(const SDL_Event *e)
             char text[16][48];
             int acts[16], n = menu_items(text, acts);
             for (int i = 0; i < n; i++)
-                if (in_box(item_box(i, n), x, y)) { pending_action = acts[i]; break; }
+                if (in_box(item_box(i, n), x, y)) { sel = i; pending_action = acts[i]; break; }
             return;
         }
         int ctl = hit(x, y);
-        if (ctl == C_MENU) { menu_open = 1; return; }
+        if (ctl == C_MENU) { set_menu(1); return; }
         if (ctl == C_NONE) return;
         for (int i = 0; i < MAXF; i++)
             if (!fingers[i].used) {
@@ -328,9 +396,11 @@ void touch_draw(SDL_Renderer *ren, int ow, int oh)
         int acts[16], n = menu_items(t, acts);
         for (int i = 0; i < n; i++) {
             Box b = item_box(i, n);
-            fill_box(ren, b, i == 0 ? (SDL_Color){60, 110, 200, 220} : (SDL_Color){50, 50, 60, 220});
-            text(ren, b.x + b.w / 2, b.y + b.h / 2, px * 1.1f, t[i], i == 0 ? yellow : white);
+            fill_box(ren, b, i == sel ? (SDL_Color){60, 110, 200, 220} : (SDL_Color){50, 50, 60, 220});
+            text(ren, b.x + b.w / 2, b.y + b.h / 2, px * 1.1f, t[i], i == sel ? yellow : white);
         }
+        if (last_pad && last_pad > last_touch)        /* a controller is in use: say how it works */
+            text(ren, ow / 2.0f, oh * 0.965f, px * 0.9f, "D-PAD: MOVE   A: CHOOSE   B: BACK", white);
         return;
     }
     if (!visible()) return;

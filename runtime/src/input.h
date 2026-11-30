@@ -14,5 +14,8 @@ int     input_rewind_held(void);
 void    input_start_remap(void);
 int     input_remapping(void);
 void    input_frame_tick(void);
+void    input_hold_until_release(void);   /* menu closed: ignore controls until all let go */
+int     input_button_bound(int button);   /* a controller button is used by a binding */
+void    input_test_events(unsigned shown);  /* test hook PAD_SCRIPT (virtual controller) */
 
 #endif

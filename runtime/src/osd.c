@@ -187,6 +187,7 @@ static void draw_help(uint32_t *pix, int w, int h, int stride)
     snprintf(lines[n++], 64, "BRAKE: %s / %s", settings_key_name(g_set.key[B_BRAKE]),
              settings_button_name(g_set.button[B_BRAKE]));
     snprintf(lines[n++], 64, "LEFT STICK STEERS");
+    snprintf(lines[n++], 64, "CONTROLLER SELECT/BACK: MENU");
     int bw = 0;
     for (int i = 0; i < n; i++) { int l = (int)strlen(lines[i]) * CW; if (l > bw) bw = l; }
     int bh = n * CH;

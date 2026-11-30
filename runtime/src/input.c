@@ -10,6 +10,8 @@
  */
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <SDL.h>
 #include "genesis.h"
 #include "input.h"
@@ -150,10 +152,35 @@ void input_handle_event(const SDL_Event *e)
     }
 }
 
+/* After the menu closes, the button that closed it (or the D-pad used in it) may still be held:
+ * the game sees nothing until every control is let go. */
+static int hold_release;
+
+void input_hold_until_release(void)
+{
+    hold_release = 1;
+    tap_latched = 0;
+}
+
+static int anything_held(void)
+{
+    for (int i = 0; i <= B_REWIND; i++)
+        if (bind_down(i)) return 1;
+    if (pad && (abs(SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX)) > 8000 ||
+                abs(SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY)) > 8000))
+        return 1;
+    return 0;
+}
+
 uint8_t input_poll(void)
 {
     uint8_t keys = 0;
     if (input_remapping()) return 0;
+    if (hold_release) {
+        tap_latched = 0;
+        if (anything_held()) return 0;
+        hold_release = 0;
+    }
     for (int i = 0; i < B_REWIND; i++)
         if (bind_down(i)) keys |= g_bind_pad[i];
     /* trigger taps (triggers are axes, so there is no button-down event to catch) */
@@ -205,5 +232,54 @@ uint8_t input_tap_latched(void)
 
 int input_rewind_held(void)
 {
-    return !input_remapping() && bind_down(B_REWIND);
+    return !input_remapping() && !hold_release && bind_down(B_REWIND);
+}
+
+/* Test hook PAD_SCRIPT="N:button:d|u,..." (button names as SDL writes them: a, b, back, start,
+ * dpup, dpdown, ...): a virtual game controller presses (d) or lets go of (u) a button at shown
+ * frame N. Lets a PC without a controller test the controller paths. */
+void input_test_events(unsigned shown)
+{
+    static char *script;
+    static int loaded;
+    static SDL_Joystick *vjoy;
+    if (!loaded) {
+        loaded = 1;
+        const char *s = getenv("PAD_SCRIPT");
+        if (!s) return;
+        script = SDL_strdup(s);
+        SDL_VirtualJoystickDesc d;
+        SDL_zero(d);
+        d.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
+        d.type = SDL_JOYSTICK_TYPE_GAMECONTROLLER;
+        d.naxes = SDL_CONTROLLER_AXIS_MAX;
+        d.nbuttons = SDL_CONTROLLER_BUTTON_MAX;
+        d.name = "Test controller";
+        int idx = SDL_JoystickAttachVirtualEx(&d);
+        vjoy = idx >= 0 ? SDL_JoystickOpen(idx) : NULL;
+        if (vjoy) {                     /* play with this one, even if a real controller is there */
+            if (pad) SDL_GameControllerClose(pad);
+            pad = SDL_GameControllerOpen(idx);
+            pad_id = pad ? SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pad)) : -1;
+        }
+        if (!vjoy) fprintf(stderr, "PAD_SCRIPT: no virtual controller: %s\n", SDL_GetError());
+    }
+    if (!script || !vjoy) return;
+    for (char *p = script; p && *p;) {
+        unsigned n;
+        char name[32], kind;
+        if (sscanf(p, "%u:%31[^:]:%c", &n, name, &kind) == 3 && n == shown) {
+            SDL_GameControllerButton b = SDL_GameControllerGetButtonFromString(name);
+            if (b != SDL_CONTROLLER_BUTTON_INVALID) SDL_JoystickSetVirtualButton(vjoy, b, kind == 'd');
+        }
+        p = strchr(p, ',');
+        if (p) p++;
+    }
+}
+
+int input_button_bound(int button)
+{
+    for (int i = 0; i < B_COUNT; i++)
+        if (g_set.button[i] == button) return 1;
+    return 0;
 }

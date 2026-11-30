@@ -12,6 +12,7 @@
  *   --scale N           window size multiplier (default 3)
  *   --log               print the program counter once a second, and unmapped bus accesses
  *   --no-runlog         do not write the runtime log (build\runlogs\run_<time>.json)
+ *   --runlog            write it in a ROM-free build too (there it is off by default)
  *   --wav FILE.wav      record the sound (48 kHz stereo)
  *   --mute              no sound output (the sound chips still run)
  *   --record FILE       record the controller input to FILE (windowed sessions record to
@@ -426,6 +427,7 @@ int main(int argc, char **argv)
     int no_record = 0, script_taps = 0, save_state_frame = -1, widescreen_opt = 0, win_w = 0, win_h = 0;
     int native_mode = nat_entry_count > 0 ? 1 : 0;
     uint8_t prev_script = 0;
+    int runlog_opt = nat_entry_count > 0;    /* ROM-free (download) builds: off unless --runlog */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--rom") && i + 1 < argc) snprintf(rom_path, sizeof rom_path, "%s", argv[++i]);
         else if (!strcmp(argv[i], "--headless")) headless = 1;
@@ -433,7 +435,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--input") && i + 1 < argc) parse_script(argv[++i]);
         else if (!strcmp(argv[i], "--scale") && i + 1 < argc) scale = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--log")) log = 1;
-        else if (!strcmp(argv[i], "--no-runlog")) runlog_disable();
+        else if (!strcmp(argv[i], "--no-runlog")) runlog_opt = 0;
+        else if (!strcmp(argv[i], "--runlog")) runlog_opt = 1;
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) wav_path = argv[++i];
         else if (!strcmp(argv[i], "--mute")) mute = 1;
         else if (!strcmp(argv[i], "--record") && i + 1 < argc) record_path = argv[++i];
@@ -559,7 +562,8 @@ int main(int argc, char **argv)
     }
     char logdir[1024];
     exe_dir_path(logdir, sizeof logdir, "runlogs");
-    make_dir(logdir);
+    if (runlog_opt) make_dir(logdir);
+    else runlog_disable();
 
     int frames_run = 0, rewinding = 0;
     int rewind_test_from = 0, rewind_test_to = 0;     /* test hook REWIND_TEST=FROM-TO (shown frames) */
@@ -576,6 +580,7 @@ int main(int argc, char **argv)
         if (!headless) {
             SDL_Event e;
             touch_test_events(shown);            /* test hook TOUCH_SCRIPT */
+            input_test_events(shown);            /* test hook PAD_SCRIPT */
             while (SDL_PollEvent(&e)) {
                 if (e.type == SDL_QUIT) quit = 1;
                 if (e.type == SDL_APP_WILLENTERBACKGROUND) {   /* phone: the app may be closed later */
