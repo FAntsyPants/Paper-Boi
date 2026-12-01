@@ -129,6 +129,7 @@ set(RUNTIME_SOURCES
     runtime/src/widescreen.c
     runtime/src/touch.c
     runtime/src/platform.c
+    runtime/src/romdialog.c
     runtime/src/png.c)
 if(ANDROID)
     add_library(main SHARED ${RUNTIME_SOURCES})
@@ -137,7 +138,7 @@ if(ANDROID)
 else()
     add_executable(paperboy ${RUNTIME_SOURCES})
     set(GAME paperboy)
-    target_link_libraries(paperboy PRIVATE native_code musashi z80core ymglue SDL2::SDL2main SDL2::SDL2-static)
+    target_link_libraries(paperboy PRIVATE native_code musashi z80core ymglue SDL2::SDL2main SDL2::SDL2-static comdlg32)
 endif()
 target_include_directories(${GAME} PRIVATE runtime/src)
 target_compile_options(${GAME} PRIVATE -Wall -Wextra -Wno-unused-parameter -O2)

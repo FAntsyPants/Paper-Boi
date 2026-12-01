@@ -57,8 +57,10 @@ Downloads are on the [Releases](../../releases) page.
 
 ### Windows
 1. Download `PaperBoi-windows-x64.zip` and unzip it anywhere.
-2. Put your **Paperboy (USA, Europe)** ROM in the same folder as `paperboy.exe`. Any file name works (`.md`, `.bin`, `.gen` or `.smd`), but it must be unzipped. Or drag the ROM file onto `paperboy.exe`.
-3. Run `paperboy.exe`. Press **F1** for the controls.
+2. Run `paperboy.exe`. The first time, it asks you to choose your **Paperboy (USA, Europe)** ROM file (unzipped; `.md`, `.bin`, `.gen` or `.smd`). It's checked and copied next to `paperboy.exe`, so you're only asked once.
+3. Press **F1** for the controls.
+
+You can also put the ROM in the same folder as `paperboy.exe` yourself (any file name), or drag it onto `paperboy.exe`.
 
 Settings, save states and recordings are kept next to `paperboy.exe`.
 

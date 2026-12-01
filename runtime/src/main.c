@@ -4,7 +4,8 @@
  *   --rom PATH          ROM file. Default: "Paperboy (USA, Europe).md" next to the exe, then
  *                       ..\rom\ (source checkout), then any .md/.bin/.gen/.smd file next to the
  *                       exe that is the right ROM. A bare file name (drag a ROM onto the exe)
- *                       works like --rom.
+ *                       works like --rom. On Windows, if none is found, a file dialog asks for
+ *                       it once and copies it next to the exe.
  *   --headless          no window; runs as fast as possible (default settings, ignores settings.ini)
  *   --frames N          stop after frame N
  *   --input "F:KEYS,..." from frame F hold KEYS (U D L R A B C S, '-' = none)
@@ -49,6 +50,7 @@
 #include "display.h"
 #include "input.h"
 #include "platform.h"
+#include "romdialog.h"
 #include "actions.h"
 #include "touch.h"
 
@@ -472,7 +474,13 @@ int main(int argc, char **argv)
         default_rom_path(rom_path, sizeof rom_path);
         FILE *f = fopen(rom_path, "rb");
         if (f) fclose(f);
-        else find_rom_near_exe(rom_path, sizeof rom_path, ROM_CRC32);
+        else if (!find_rom_near_exe(rom_path, sizeof rom_path, ROM_CRC32)) {
+#if defined(_WIN32) && !defined(__ANDROID__)
+            /* first launch: ask for the ROM and keep a copy next to the exe */
+            app_path(rom_path, sizeof rom_path, "Paperboy (USA, Europe).md");
+            if (!headless && !rom_dialog_choose(rom_path, ROM_CRC32)) return 1;
+#endif
+        }
     }
     if (load_rom(rom_path)) {
         if (!headless) {                 /* say where the ROM should go, instead of closing silently */
